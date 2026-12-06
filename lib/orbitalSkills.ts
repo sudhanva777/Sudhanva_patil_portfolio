@@ -23,6 +23,77 @@ export interface OrbitalCategory {
 
 export const ORBITAL_CATEGORIES: OrbitalCategory[] = [
   {
+    id: "networking-security",
+    name: "Networking & Security",
+    icon: "🛡️",
+    theme: {
+      name: "Teal & Indigo Shield",
+      accent: "#14b8a6",
+      secondary: "#6366f1",
+      glow: "rgba(20, 184, 166, 0.35)",
+      border: "rgba(20, 184, 166, 0.3)",
+      bgGradient: "radial-gradient(circle, rgba(20,184,166,0.2) 0%, rgba(99,102,241,0.06) 50%, transparent 70%)",
+    },
+    skills: [
+      {
+        id: "tcp-https-ip",
+        name: "Networking (TCP/HTTPS/IP)",
+        shortRole: "Verified · Protocol Foundation",
+        description:
+          "Practical TCP/IP, HTTP/HTTPS, and JSON transport knowledge powering FastAPI REST services, WebSocket streams, and SMTP alert pipelines.",
+        color: "#14b8a6",
+      },
+      {
+        id: "jwt-authentication",
+        name: "JWT Authentication",
+        shortRole: "Verified · API Access Control",
+        description:
+          "Stateless authentication and request rate limiting (SlowAPI) implemented in production-grade backend architectures like AI Career Copilot.",
+        color: "#a855f7",
+      },
+      {
+        id: "sandboxed-execution",
+        name: "Sandboxed Execution",
+        shortRole: "Verified · AI Security Boundary",
+        description:
+          "Isolated Python code execution runtime validating LLM-generated pandas queries without exposing host environments in InsightFlow.",
+        color: "#6366f1",
+      },
+      {
+        id: "routing-switching",
+        name: "Routing & Switching",
+        shortRole: "M.Tech. Focus · Network Architecture",
+        description:
+          "Postgraduate study in Computer Network Engineering at R V College of Engineering covering network topology, routing protocols, and distributed systems.",
+        color: "#38bdf8",
+      },
+      {
+        id: "ddos-ids",
+        name: "Traffic & DDoS Defense",
+        shortRole: "M.Tech. Focus · Network Security",
+        description:
+          "Postgraduate security exploration into packet traffic analysis, intrusion detection systems (IDS), and DDoS detection & mitigation architectures.",
+        color: "#f43f5e",
+      },
+      {
+        id: "ebpf-linux",
+        name: "eBPF & Linux Networking",
+        shortRole: "Exploring · Kernel Telemetry",
+        description:
+          "Exploring Linux kernel packet observability, eBPF hooks, and high-throughput secure network telemetry.",
+        color: "#f59e0b",
+      },
+      {
+        id: "post-quantum-crypto",
+        name: "Cryptography & PQC",
+        shortRole: "Exploring · Secure Comms",
+        description:
+          "Studying modern cryptographic communication protocols alongside emerging post-quantum cryptography directions.",
+        color: "#8b5cf6",
+      },
+    ],
+  },
+  {
     id: "programming-languages",
     name: "Programming Languages",
     icon: "💻",

@@ -23,10 +23,10 @@ export function Footer() {
               {personalInfo.name}
             </p>
             <p className="text-sm text-[var(--text-muted)] mt-1">
-              Backend Engineer · Software Engineer
+              Network &amp; AI Security Engineer
             </p>
             <p className="text-sm text-[var(--text-secondary)] mt-2">
-              Building scalable web applications, REST APIs, and database systems.
+              M.Tech. Computer Network Engineering postgraduate building secure, intelligent, and scalable systems.
             </p>
           </div>
 
@@ -35,6 +35,12 @@ export function Footer() {
               Navigation
             </p>
             <nav className="flex flex-col gap-2">
+              <Link
+                href="/"
+                className="text-sm text-[var(--text-secondary)] hover:text-[var(--accent-indigo)] transition-colors"
+              >
+                3D Developer City
+              </Link>
               <Link
                 href="/projects"
                 className="text-sm text-[var(--text-secondary)] hover:text-[var(--accent-indigo)] transition-colors"
@@ -118,7 +124,7 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-[var(--text-muted)]">
           <p>© {new Date().getFullYear()} Sudhanva Patil. All rights reserved.</p>
           <p className="gradient-text-hero font-medium">
-            Built with Next.js 14 · Tailwind · Framer Motion
+            Built with Next.js 14 · Three.js · React Three Fiber
           </p>
         </div>
       </div>

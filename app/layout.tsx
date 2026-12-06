@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { PageTransition } from "@/components/PageTransition";
+import { SiteShell } from "@/components/SiteShell";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -14,29 +12,29 @@ const sora = Sora({
 
 export const metadata: Metadata = {
   title: {
-    default: "Sudhanva Patil — Backend Engineer & Software Engineer",
+    default: "Sudhanva — The Developer City | Network & AI Security Engineer",
     template: "%s | Sudhanva Patil",
   },
   description:
-    "Sudhanva Patil — Computer Science graduate building full-stack applications, REST APIs, and database-driven systems using Python, FastAPI, React, JavaScript, SQL, and PostgreSQL. Available for full-time roles.",
+    "Interactive 3D Developer City portfolio of Sudhanva Patil — Network & AI Security Engineer and M.Tech. Computer Network Engineering postgraduate at R V College of Engineering, Bengaluru.",
   keywords: [
     "Sudhanva Patil",
-    "Backend Engineer",
-    "Software Engineer",
-    "Full-Stack Developer",
-    "AI Engineer",
-    "Python",
+    "Network & AI Security Engineer",
+    "Network Engineering",
+    "Network Security",
+    "AI Security",
+    "M.Tech Computer Network Engineering",
+    "R V College of Engineering",
     "FastAPI",
-    "React",
-    "PostgreSQL",
-    "Docker",
-    "REST APIs",
+    "Python",
+    "eBPF",
+    "Three.js",
   ],
   authors: [{ name: "Sudhanva Patil" }],
   openGraph: {
-    title: "Sudhanva Patil — Backend Engineer & Software Engineer",
+    title: "Sudhanva — The Developer City | Network & AI Security Engineer",
     description:
-      "Backend Engineer | Software Engineer · Full-Stack Applications · REST APIs · PostgreSQL",
+      "Network Engineering postgraduate building secure, intelligent, and scalable systems at the intersection of networking, cybersecurity, and AI.",
     type: "website",
     locale: "en_US",
   },
@@ -44,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A0A0F",
+  themeColor: "#0a0f1d",
   width: "device-width",
   initialScale: 1,
 };
@@ -65,9 +63,7 @@ export default function RootLayout({
           overflowX: "hidden",
         }}
       >
-        <Navbar />
-        <PageTransition>{children}</PageTransition>
-        <Footer />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

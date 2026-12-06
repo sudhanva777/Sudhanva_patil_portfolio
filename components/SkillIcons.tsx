@@ -706,4 +706,57 @@ const SKILL_ICONS: Record<string, ReactNode> = {
       />
     </svg>
   ),
+  networking: (
+    <svg viewBox="0 0 24 24" className="w-7 h-7">
+      <circle cx="12" cy="5" r="2.5" fill="#14b8a6" />
+      <circle cx="5" cy="18" r="2.5" fill="#38bdf8" />
+      <circle cx="19" cy="18" r="2.5" fill="#6366f1" />
+      <path stroke="#94a3b8" strokeWidth="1.6" d="M10.8 7.2L6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9" />
+    </svg>
+  ),
+  "jwt-authentication": (
+    <svg viewBox="0 0 24 24" className="w-7 h-7">
+      <path fill="#a855f7" d="M12 2L4 5.5v5.6c0 5.1 3.4 9.7 8 10.9 4.6-1.2 8-5.8 8-10.9V5.5L12 2z" />
+      <circle cx="12" cy="11" r="2" fill="#ffffff" />
+      <path fill="#ffffff" d="M11 12.5h2v4h-2z" />
+    </svg>
+  ),
+  "sandboxed-execution": (
+    <svg viewBox="0 0 24 24" className="w-7 h-7">
+      <rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#6366f1" strokeWidth="2" />
+      <path fill="#14b8a6" d="M8 9h8v6H8z" />
+    </svg>
+  ),
+  "routing-and-switching": (
+    <svg viewBox="0 0 24 24" className="w-7 h-7">
+      <rect x="3" y="6" width="18" height="12" rx="2.5" fill="#0ea5e9" />
+      <circle cx="7.5" cy="12" r="1.4" fill="#0a0a0f" />
+      <circle cx="12" cy="12" r="1.4" fill="#0a0a0f" />
+      <circle cx="16.5" cy="12" r="1.4" fill="#0a0a0f" />
+    </svg>
+  ),
+  "traffic-and-ddos-defense": (
+    <svg viewBox="0 0 24 24" className="w-7 h-7">
+      <path fill="#f43f5e" d="M12 2L3 6v6c0 5.5 3.8 10.6 9 12 5.2-1.4 9-6.5 9-12V6l-9-4z" />
+      <path stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" fill="none" d="M8 12h2l1.5-3 2 6 1.5-3H17" />
+    </svg>
+  ),
+  "ebpf-and-linux-networking": (
+    <svg viewBox="0 0 24 24" className="w-7 h-7">
+      <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="#f59e0b" strokeWidth="2" />
+      <circle cx="12" cy="12" r="3" fill="#f59e0b" />
+    </svg>
+  ),
+  "cryptography-and-pqc": (
+    <svg viewBox="0 0 24 24" className="w-7 h-7">
+      <rect x="5" y="10" width="14" height="10" rx="2" fill="#8b5cf6" />
+      <path fill="none" stroke="#c4b5fd" strokeWidth="2" d="M8 10V7a4 4 0 018 0v3" />
+    </svg>
+  ),
+  "next.js": (
+    <svg viewBox="0 0 24 24" className="w-7 h-7">
+      <circle cx="12" cy="12" r="10" fill="#ffffff" />
+      <path fill="#0a0a0f" d="M8.5 7.5h1.6v9H8.5v-9zm1.2 1.8l6.8 8.7h-1.8L8.8 10.4l.9-1.1zm5.2-1.8h1.5v5.6h-1.5V7.5z" />
+    </svg>
+  ),
 };

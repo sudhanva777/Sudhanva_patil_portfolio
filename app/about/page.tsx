@@ -7,24 +7,24 @@ import { personalInfo } from "@/lib/data";
 
 const values = [
   {
-    icon: "🏗️",
-    title: "Engineer First",
-    desc: "I care about models that run reliably in production — not just in notebooks. Clean code, proper testing, monitoring.",
+    icon: "🛡️",
+    title: "Security & Systems First",
+    desc: "I care about systems that run reliably and safely in production — input validation, sandboxing, clean architecture, and testing.",
   },
   {
     icon: "📊",
-    title: "Data-Driven",
-    desc: "Every decision should be backed by evidence. I let the data tell the story — then build systems to act on it.",
+    title: "Data & Telemetry Driven",
+    desc: "Every engineering decision should be backed by observable evidence — from network telemetry to model evaluation metrics.",
   },
   {
     icon: "🚀",
-    title: "Ship It",
-    desc: "Perfectionism is the enemy of progress. I move fast, iterate, and improve based on real feedback and metrics.",
+    title: "Ship & Iterate",
+    desc: "I build end-to-end prototypes quickly, test edge cases systematically, and refine architectures based on real execution behavior.",
   },
   {
     icon: "📚",
-    title: "Always Learning",
-    desc: "ML moves fast. I dedicate time weekly to reading papers, building experiments, and keeping my skills current.",
+    title: "Always Researching",
+    desc: "From M.Tech. Network Engineering coursework to eBPF, DDoS defense, and post-quantum cryptography, I stay rooted in deep fundamentals.",
   },
 ];
 
@@ -39,8 +39,8 @@ export default function AboutPage() {
           About Me
         </p>
         <h1 className="section-heading text-[var(--text-primary)]">
-          The person behind the{" "}
-          <span className="gradient-text-hero">models</span>
+          Engineering at the intersection of{" "}
+          <span className="gradient-text-hero">Networks, Security &amp; AI</span>
         </h1>
       </div>
 
@@ -71,9 +71,9 @@ export default function AboutPage() {
                 {personalInfo.name}
               </h2>
               <div className="flex gap-2 flex-wrap mb-2">
-                <span className="badge-ai">Backend Engineer</span>
-                <span className="badge-ds">Software Engineer</span>
-                <span className="badge-cv">Full-Stack Developer</span>
+                <span className="badge-ai">Network &amp; AI Security</span>
+                <span className="badge-ds">M.Tech. RVCE</span>
+                <span className="badge-cv">AI &amp; Systems</span>
               </div>
               <p className="text-sm text-[var(--text-muted)] flex items-center gap-1">
                 📍 {personalInfo.location}

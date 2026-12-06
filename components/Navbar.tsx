@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 const navItems: { href: string; label: string }[] = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "3D City" },
   { href: "/projects", label: "Projects" },
   { href: "/skills", label: "Skills" },
   { href: "/experience", label: "Experience" },
@@ -57,7 +57,7 @@ export function Navbar() {
           <div className="hidden sm:flex flex-col">
             <span className="text-sm font-semibold">Sudhanva Patil</span>
             <span className="text-[11px] text-[var(--text-muted)]">
-              Backend Engineer · Software Engineer
+              Network &amp; AI Security Engineer
             </span>
           </div>
         </Link>

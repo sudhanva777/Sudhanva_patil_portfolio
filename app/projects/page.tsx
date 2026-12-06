@@ -11,8 +11,9 @@ import {
 } from "@/lib/data";
 
 const BADGE: Record<Domain, string> = {
+  "Network Security": "badge-cv",
   "AI Engineering": "badge-ai",
-  "Backend Development": "badge-ml",
+  "Backend & Systems": "badge-ml",
   "Data Science": "badge-ds",
   "Data Analytics": "badge-analytics",
 };
@@ -51,8 +52,16 @@ export default function ProjectsPage() {
       </div>
 
       <div className="flex flex-wrap gap-2 mb-10">
-        {(["All", "AI Engineering", "Backend Development", "Data Science", "Data Analytics"] as const).map(
-          (domain) => (
+        {(
+          [
+            "All",
+            "Network Security",
+            "AI Engineering",
+            "Backend & Systems",
+            "Data Science",
+            "Data Analytics",
+          ] as const
+        ).map((domain) => (
             <button
               key={domain}
               onClick={() => setActiveFilter(domain)}
@@ -229,28 +238,58 @@ function ProjectDetailPanel({
 
           <div>
             <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-2">
-              Project Overview
+              Engineering Problem &amp; Why It Matters
             </p>
-            <p className="text-[var(--text-secondary)] leading-relaxed">
-              {project.fullDesc}
+            <p className="text-[var(--text-secondary)] leading-relaxed mb-2">
+              {project.engineeringProblem}
+            </p>
+            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+              {project.whyItMatters}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-2">
+              System Architecture
+            </p>
+            <p className="text-xs text-indigo-300 font-mono mb-3 bg-indigo-500/10 border border-indigo-500/20 rounded-lg p-3">
+              {project.architectureSummary}
             </p>
           </div>
 
           <div>
             <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">
-              Key Highlights
+              My Implementation &amp; Key Highlights
             </p>
             <ul className="space-y-2">
-              {project.highlights.map((h) => (
+              {project.myImplementation.map((h) => (
                 <li
                   key={h}
                   className="flex gap-2 text-[var(--text-secondary)] text-sm"
                 >
                   <span
-                    className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full"
+                    className="shrink-0 mt-1.5 w-1.5 h-1.5 rounded-full"
                     style={{ background: "var(--accent-indigo)" }}
                   />
                   {h}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-2">
+              Technical Challenges &amp; Verified Outcomes
+            </p>
+            <ul className="space-y-1.5 mb-2">
+              {project.technicalChallenges.map((c) => (
+                <li key={c} className="text-xs text-[var(--text-secondary)]">
+                  • Challenge: {c}
+                </li>
+              ))}
+              {project.verifiedResults.map((r) => (
+                <li key={r} className="text-xs text-[#6ee7b7]">
+                  ✓ Verified: {r}
                 </li>
               ))}
             </ul>

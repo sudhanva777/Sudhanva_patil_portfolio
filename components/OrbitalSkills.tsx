@@ -139,6 +139,8 @@ export default function OrbitalSkills() {
           height: 660px;
           margin: 0 auto;
           z-index: 5;
+          --orbit-radius-outer: 290px;
+          --orbit-radius-inner: 190px;
         }
 
         /* ── ORBIT RINGS ───────────────────────────────── */
@@ -372,6 +374,8 @@ export default function OrbitalSkills() {
           .orbital-universe {
             width: 340px;
             height: 340px;
+            --orbit-radius-outer: 150px;
+            --orbit-radius-inner: 100px;
           }
           .orbit-ring--outer {
             width: 300px;
@@ -420,6 +424,8 @@ export default function OrbitalSkills() {
           .orbital-universe {
             width: 520px;
             height: 520px;
+            --orbit-radius-outer: 230px;
+            --orbit-radius-inner: 150px;
           }
           .orbit-ring--outer {
             width: 460px;
@@ -478,27 +484,30 @@ export default function OrbitalSkills() {
         style={{ background: theme.bgGradient }}
       />
 
-      {/* Floating particles */}
+      {/* Floating particles (deterministic across SSR & client hydration) */}
       {useMemo(() => {
         const particles = [];
         for (let i = 0; i < 12; i++) {
+          const topPct = 15 + ((i * 29 + activeCatIdx * 11) % 70);
+          const leftPct = 10 + ((i * 37 + activeCatIdx * 17) % 80);
+          const delayS = ((i * 7) % 40) / 10;
+          const durS = 3 + ((i * 5) % 30) / 10;
           particles.push(
             <div
               key={`p-${i}`}
               className="orbital-particle"
               style={{
-                top: `${15 + Math.random() * 70}%`,
-                left: `${10 + Math.random() * 80}%`,
+                top: `${topPct}%`,
+                left: `${leftPct}%`,
                 background: theme.accent,
-                animationDelay: `${Math.random() * 4}s`,
-                animationDuration: `${3 + Math.random() * 3}s`,
+                animationDelay: `${delayS}s`,
+                animationDuration: `${durS}s`,
               }}
             />
           );
         }
         return particles;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, [activeCatIdx])}
+      }, [activeCatIdx, theme.accent])}
 
       {/* Section header */}
       <div style={{ position: "relative", zIndex: 10, textAlign: "center", marginBottom: "1.5rem" }}>
@@ -581,9 +590,7 @@ export default function OrbitalSkills() {
                     key={skill.id}
                     skill={skill}
                     angle={angle}
-                    radius={290}
-                    radiusTablet={230}
-                    radiusMobile={150}
+                    radiusVar="--orbit-radius-outer"
                     counterClass={`orbit-counter-outer ${isPaused ? "paused" : ""}`}
                     isSelected={selectedSkill?.id === skill.id}
                     onClick={() => handleSkillClick(skill)}
@@ -603,9 +610,7 @@ export default function OrbitalSkills() {
                       key={skill.id}
                       skill={skill}
                       angle={angle}
-                      radius={190}
-                      radiusTablet={150}
-                      radiusMobile={100}
+                      radiusVar="--orbit-radius-inner"
                       counterClass={`orbit-counter-inner ${isPaused ? "paused" : ""}`}
                       isSelected={selectedSkill?.id === skill.id}
                       onClick={() => handleSkillClick(skill)}
@@ -666,10 +671,10 @@ export default function OrbitalSkills() {
         className="mt-12 text-sm text-[var(--text-secondary)] text-center"
         style={{ position: "relative", zIndex: 10 }}
       >
-        Always learning. Currently exploring:{" "}
-        <span style={{ color: "var(--accent-indigo)" }}>Agentic Workflows</span> ·{" "}
-        <span style={{ color: "var(--accent-emerald)" }}>High-Performance REST APIs</span> ·{" "}
-        <span style={{ color: "var(--accent-violet)" }}>Cloud Architecture</span>
+        Always learning. M.Tech. focus & exploring:{" "}
+        <span style={{ color: "var(--accent-teal)" }}>eBPF & Linux Networking</span> ·{" "}
+        <span style={{ color: "var(--accent-indigo)" }}>DDoS & Intrusion Detection</span> ·{" "}
+        <span style={{ color: "var(--accent-violet)" }}>Post-Quantum Cryptography</span>
       </motion.p>
     </section>
   );
@@ -682,9 +687,7 @@ export default function OrbitalSkills() {
 interface OrbitNodeProps {
   skill: OrbitalSkill;
   angle: number;
-  radius: number;
-  radiusTablet: number;
-  radiusMobile: number;
+  radiusVar: "--orbit-radius-outer" | "--orbit-radius-inner";
   counterClass: string;
   isSelected: boolean;
   onClick: () => void;
@@ -694,27 +697,17 @@ interface OrbitNodeProps {
 function OrbitNode({
   skill,
   angle,
-  radius,
-  radiusTablet,
-  radiusMobile,
+  radiusVar,
   counterClass,
   isSelected,
   onClick,
   accentColor,
 }: OrbitNodeProps) {
-  /* Use CSS calc with viewport-responsive radius.
-     Since CSS custom properties can't be set conditionally on viewport
-     in JS, use a simpler approach: render 3 versions with media queries
-     or use a single radius and scale via CSS. Here, we use the main
-     radius and rely on the container scaling. */
-
   return (
     <div
       className={`orbit-node ${isSelected ? "selected" : ""}`}
       style={{
-        /* Position the node at the correct angle on the circle */
-        transform: `rotate(${angle}deg) translateY(-${radius}px)`,
-        /* Adjust position so it's centered on the orbit ring */
+        transform: `rotate(${angle}deg) translateY(calc(-1 * var(${radiusVar})))`,
         marginLeft: "-30px",
         marginTop: "-30px",
       }}

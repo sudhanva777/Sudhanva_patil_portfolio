@@ -15,6 +15,7 @@ export default function ContactPage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const copyEmail = useCallback(async () => {
@@ -37,12 +38,33 @@ export default function ContactPage() {
   }, []);
 
   const handleSubmit = useCallback(async () => {
+    setErrorMsg(null);
     setSubmitting(true);
-      await new Promise((r) => setTimeout(r, 1200));
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formState.name,
+          email: formState.email,
+          message: formState.subject
+            ? `[${formState.subject}] ${formState.message}`
+            : formState.message,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error ?? "Failed to send message.");
+        return;
+      }
+      setSubmitted(true);
+      setFormState({ name: "", email: "", subject: "", message: "" });
+    } catch {
+      setErrorMsg("Network error while sending message.");
+    } finally {
       setSubmitting(false);
-    setSubmitted(true);
-    setFormState({ name: "", email: "", subject: "", message: "" });
-  }, []);
+    }
+  }, [formState]);
 
   return (
     <div className="page-wrapper py-12 sm:py-20">
@@ -58,8 +80,8 @@ export default function ContactPage() {
           <span className="gradient-text-hero">work together</span>
         </h1>
         <p className="text-[var(--text-secondary)] mt-3">
-          Open to full-time roles, contract work, and collaboration on
-          interesting AI / data problems. I reply within 24 hours.
+          Open to roles and research collaborations across network engineering,
+          network security, AI security, and backend infrastructure. I reply within 24 hours.
         </p>
       </div>
 
@@ -272,6 +294,11 @@ export default function ContactPage() {
                     placeholder="Tell me about your project..."
                   />
                 </div>
+                {errorMsg && (
+                  <p className="text-sm text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+                    {errorMsg}
+                  </p>
+                )}
                 <button
                   type="button"
                   disabled={submitting}

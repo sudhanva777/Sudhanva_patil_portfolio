@@ -9,6 +9,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "class-variance-authority": "0.7.0",
     "clsx": "2.1.1",
     "framer-motion": "11.0.0",
@@ -17,12 +19,15 @@
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-type-animation": "^3.2.0",
-    "tailwind-merge": "2.3.0"
+    "tailwind-merge": "2.3.0",
+    "three": "^0.169.0",
+    "zustand": "^4.5.7"
   },
   "devDependencies": {
     "@types/node": "20.11.19",
     "@types/react": "18.2.55",
     "@types/react-dom": "18.2.19",
+    "@types/three": "^0.169.0",
     "autoprefixer": "10.4.16",
     "postcss": "8.4.35",
     "prettier": "3.2.5",
