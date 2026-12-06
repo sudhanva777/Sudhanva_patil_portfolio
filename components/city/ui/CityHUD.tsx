@@ -5,22 +5,29 @@ import Link from "next/link";
 import {
   Briefcase,
   ChevronDown,
+  Clock,
   FileText,
   FolderGit2,
   Home,
   Layers,
   Mail,
   MapPin,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { JOURNEY_STOPS } from "@/lib/cityData";
 import { personalInfo } from "@/lib/data";
 import { useJourneyStore } from "@/hooks/useJourneyStore";
+import { useDayNightStore } from "@/hooks/useDayNightStore";
 import { RobloxAvatarPortrait } from "./RobloxAvatarPortrait";
 
 export function CityHUD() {
   const currentStopIndex = useJourneyStore((s) => s.currentStopIndex);
   const jumpToStop = useJourneyStore((s) => s.jumpToStop);
   const [mapOpen, setMapOpen] = useState(false);
+  const dayNightMode = useDayNightStore((s) => s.mode);
+  const dayNightLabel = useDayNightStore((s) => s.displayLabel);
+  const setDayNightMode = useDayNightStore((s) => s.setMode);
 
   const currentStop = JOURNEY_STOPS[currentStopIndex] ?? JOURNEY_STOPS[0];
 
@@ -98,11 +105,59 @@ export function CityHUD() {
         </div>
       </div>
 
-      {/* Top-Right Compact Nav Dock (matching reference UI) */}
-      <nav
-        aria-label="Portfolio sections"
-        className="pointer-events-auto flex items-center gap-1 p-1.5 rounded-2xl border border-sky-400/20 bg-[#091024]/85 backdrop-blur-xl shadow-xl"
-      >
+      {/* Top-Right Compact Nav Dock + Day/Night Cycle Control */}
+      <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
+        {/* Auto / Day / Night Switcher Pill */}
+        <div
+          role="group"
+          aria-label="City lighting cycle"
+          className="flex items-center gap-1 p-1 rounded-2xl border border-sky-400/20 bg-[#091024]/85 backdrop-blur-xl shadow-xl"
+        >
+          <span className="hidden xl:inline-flex items-center px-2 text-[10px] font-mono uppercase tracking-wider text-sky-300/90">
+            {dayNightLabel}
+          </span>
+          <button
+            onClick={() => setDayNightMode("auto")}
+            title="Automatic Day-to-Night Cycle"
+            className={`flex items-center gap-1 px-2 py-1.5 rounded-xl text-[10px] font-semibold transition-colors ${
+              dayNightMode === "auto"
+                ? "bg-sky-500/25 border border-sky-400/40 text-sky-200"
+                : "text-slate-300 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            <Clock size={12} />
+            <span>Auto</span>
+          </button>
+          <button
+            onClick={() => setDayNightMode("day")}
+            title="Switch to Daytime Lighting"
+            className={`flex items-center gap-1 px-2 py-1.5 rounded-xl text-[10px] font-semibold transition-colors ${
+              dayNightMode === "day"
+                ? "bg-amber-500/25 border border-amber-400/45 text-amber-200"
+                : "text-slate-300 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            <Sun size={12} />
+            <span className="hidden sm:inline">Day</span>
+          </button>
+          <button
+            onClick={() => setDayNightMode("night")}
+            title="Switch to Nighttime Lighting"
+            className={`flex items-center gap-1 px-2 py-1.5 rounded-xl text-[10px] font-semibold transition-colors ${
+              dayNightMode === "night"
+                ? "bg-fuchsia-500/25 border border-fuchsia-400/45 text-fuchsia-200"
+                : "text-slate-300 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            <Moon size={12} />
+            <span className="hidden sm:inline">Night</span>
+          </button>
+        </div>
+
+        <nav
+          aria-label="Portfolio sections"
+          className="flex items-center gap-1 p-1.5 rounded-2xl border border-sky-400/20 bg-[#091024]/85 backdrop-blur-xl shadow-xl"
+        >
         <button
           onClick={() => jumpToStop("spawn-plaza", true)}
           className="flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[10px] font-semibold transition-colors"
@@ -146,7 +201,8 @@ export function CityHUD() {
           <Mail size={14} className="mb-0.5" />
           <span className="hidden sm:inline">Contact</span>
         </Link>
-      </nav>
+        </nav>
+      </div>
     </header>
   );
 }

@@ -170,6 +170,43 @@ export function ProjectSkyscraper({
         />
       </mesh>
 
+      {/* Setback Galactic Cornice & Corner Beacons */}
+      <mesh position={[0, lowerH + 0.45, 0]}>
+        <boxGeometry args={[w * 0.96, 0.28, d * 0.96]} />
+        <meshStandardMaterial
+          color={spec.accentColor}
+          emissive={spec.emissiveColor}
+          emissiveIntensity={activeBoost * 0.9}
+        />
+      </mesh>
+      {[
+        [-w * 0.44, -d * 0.44],
+        [w * 0.44, -d * 0.44],
+        [-w * 0.44, d * 0.44],
+        [w * 0.44, d * 0.44],
+      ].map(([bx, bz], idx) => (
+        <mesh key={`sbeacon-${idx}`} position={[bx, lowerH + 0.95, bz]}>
+          <cylinderGeometry args={[0.1, 0.16, 0.9, 6]} />
+          <meshStandardMaterial
+            color={spec.accentColor}
+            emissive={spec.emissiveColor}
+            emissiveIntensity={activeBoost}
+          />
+        </mesh>
+      ))}
+
+      {/* Twin Coruscant-Style Structural Buttress Ribs */}
+      {[-1, 1].map((side) => (
+        <mesh
+          key={`buttress-${side}`}
+          position={[side * (w / 2 + 0.28), lowerH * 0.36 + 0.4, 0]}
+          castShadow
+        >
+          <boxGeometry args={[0.45, lowerH * 0.72, d * 0.34]} />
+          <meshStandardMaterial color="#0f1b44" metalness={0.82} roughness={0.2} />
+        </mesh>
+      ))}
+
       {/* Glowing vertical architectural corner strips */}
       {[
         [-w / 2 - 0.04, -d / 2 - 0.04],
@@ -284,6 +321,22 @@ export function ProjectSkyscraper({
           />
         </mesh>
       )}
+
+      {/* Rooftop Navigation Antenna Mast */}
+      <group position={[w * 0.24, h + 0.4, -d * 0.24]}>
+        <mesh position={[0, 2.2, 0]}>
+          <cylinderGeometry args={[0.05, 0.14, 4.4, 6]} />
+          <meshStandardMaterial color="#64748b" metalness={0.85} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 4.5, 0]}>
+          <sphereGeometry args={[0.2, 8, 8]} />
+          <meshStandardMaterial
+            color={spec.accentColor}
+            emissive={spec.emissiveColor}
+            emissiveIntensity={1.6}
+          />
+        </mesh>
+      </group>
 
       {/* Glowing glass entrance doorway */}
       <group position={doorOffset} rotation={[0, doorRotY, 0]}>

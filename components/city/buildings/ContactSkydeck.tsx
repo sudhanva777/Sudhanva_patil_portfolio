@@ -10,6 +10,7 @@ import {
   getWindowGridTexture,
 } from "@/lib/proceduralTextures";
 import type { JourneyStopId } from "@/lib/cityData";
+import { ProfilePortraitFrame } from "./ProfilePortraitFrame";
 
 export function ContactSkydeck({
   onSelectStop,
@@ -228,6 +229,14 @@ export function ContactSkydeck({
             <planeGeometry args={[11.2, 11.2]} />
             <meshBasicMaterial map={centralTowerTex} />
           </mesh>
+
+          {/* Sudhanva's Actual Profile Portrait prominently displayed on the Portfolio Spire */}
+          <ProfilePortraitFrame
+            position={[0, 39.2, 4.18]}
+            width={6.8}
+            height={6.8}
+            accentColor={CITY_THEME.accents.cyan}
+          />
 
           {/* Subtle Vertical Azure Sky Beam */}
           <mesh position={[0, 74, 0]}>

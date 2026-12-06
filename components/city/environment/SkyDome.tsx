@@ -4,12 +4,28 @@ import { useMemo, useRef, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { CITY_THEME } from "@/lib/cityTheme";
+import { dayNightState } from "@/hooks/useDayNightStore";
 import { getBlimpBannerTexture, getMoonTexture } from "@/lib/proceduralTextures";
+
+const DAY_TOP = new THREE.Color("#1d6fe8");
+const DAY_MID = new THREE.Color("#4fa3ff");
+const DAY_HORIZON = new THREE.Color("#bae6fd");
+
+const DUSK_TOP = new THREE.Color("#1b2566");
+const DUSK_MID = new THREE.Color("#5c448f");
+const DUSK_HORIZON = new THREE.Color("#f59e0b");
+
+const NIGHT_TOP = new THREE.Color(CITY_THEME.sky.zenith);
+const NIGHT_MID = new THREE.Color(CITY_THEME.sky.mid);
+const NIGHT_HORIZON = new THREE.Color(CITY_THEME.sky.horizon);
 
 export function SkyDome() {
   const skylineRef = useRef<THREE.InstancedMesh>(null);
   const blimpRef = useRef<THREE.Group>(null);
   const cloudsRef = useRef<THREE.Group>(null);
+  const starsMatRef = useRef<THREE.PointsMaterial>(null);
+  const sunDiscRef = useRef<THREE.Mesh>(null);
+  const moonGroupRef = useRef<THREE.Group>(null);
 
   const moonTex = useMemo(() => getMoonTexture(), []);
   const blimpBannerTex = useMemo(() => getBlimpBannerTexture(), []);
@@ -47,12 +63,12 @@ export function SkyDome() {
   }, []);
 
   const starPositions = useMemo(() => {
-    const count = 540;
+    const count = 600;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const theta = ((i * 137.508) % 360) * (Math.PI / 180);
-      const phi = 0.16 + (((i * 53) % 100) / 100) * (Math.PI * 0.42);
-      const r = 275;
+      const phi = 0.14 + (((i * 53) % 100) / 100) * (Math.PI * 0.44);
+      const r = 300;
       positions[i * 3] = r * Math.cos(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.sin(phi) + 18;
       positions[i * 3 + 2] = r * Math.cos(phi) * Math.sin(theta);
@@ -62,39 +78,29 @@ export function SkyDome() {
 
   const cloudClusters = useMemo(
     () => [
-      { pos: [-88, 68, -140] as [number, number, number], scale: 1.8 },
-      { pos: [-26, 78, -168] as [number, number, number], scale: 2.1 },
-      { pos: [42, 74, -172] as [number, number, number], scale: 1.6 },
-      { pos: [98, 62, -130] as [number, number, number], scale: 1.9 },
-      { pos: [-115, 58, -60] as [number, number, number], scale: 1.5 },
-      { pos: [112, 64, -40] as [number, number, number], scale: 1.4 },
+      { pos: [-98, 72, -155] as [number, number, number], scale: 2.0 },
+      { pos: [-26, 84, -182] as [number, number, number], scale: 2.3 },
+      { pos: [48, 78, -185] as [number, number, number], scale: 1.8 },
+      { pos: [110, 68, -140] as [number, number, number], scale: 2.1 },
+      { pos: [-128, 62, -62] as [number, number, number], scale: 1.7 },
+      { pos: [122, 66, -42] as [number, number, number], scale: 1.6 },
     ],
     []
   );
 
-  // Floating celestial moons/planetoids inspired by reference sky
-  const celestialSpheres = useMemo(
-    () => [
-      { pos: [-38, 76, -155] as [number, number, number], r: 3.8, color: "#f9a8d4", emissive: "#f43f97" },
-      { pos: [-74, 54, -142] as [number, number, number], r: 5.5, color: "#a5b4fc", emissive: "#6366f1" },
-      { pos: [28, 74, -135] as [number, number, number], r: 10.5, color: "#fdba74", emissive: "#fb923c" },
-    ],
-    []
-  );
-
-  // Expansive outer skyline ring silhouetted against bright azure horizon haze
+  // Far Coruscant-scale distant skyline spires circling the metropolis
   const distantTowers = useMemo(() => {
     const list: { x: number; z: number; w: number; h: number; d: number }[] = [];
-    const count = 88;
+    const count = 110;
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
-      const radius = 165 + ((i * 29) % 45);
-      const h = 24 + ((i * 31) % 64);
-      const w = 10 + ((i * 9) % 10);
-      const d = 10 + ((i * 13) % 10);
+      const radius = 175 + ((i * 31) % 62);
+      const h = 32 + ((i * 37) % 92);
+      const w = 11 + ((i * 9) % 12);
+      const d = 11 + ((i * 13) % 12);
       list.push({
         x: Math.cos(angle) * radius,
-        z: Math.sin(angle) * radius - 22,
+        z: Math.sin(angle) * radius - 26,
         w,
         h,
         d,
@@ -124,24 +130,62 @@ export function SkyDome() {
   }, [skyMaterial]);
 
   useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
+    const elapsed = clock.getElapsedTime();
+    const tod = dayNightState.timeOfDay;
+    const sunAngle = tod * Math.PI * 2;
+    const sunHeight = Math.sin(sunAngle);
+    const nf = dayNightState.nightFactor;
+    const dusk = Math.exp(-Math.pow(sunHeight / 0.34, 2));
+
+    // Dynamic Sky Shader Colors (Day -> Sunset -> Cobalt-Azure Night)
+    skyMaterial.uniforms.uTopColor.value
+      .copy(DAY_TOP)
+      .lerp(NIGHT_TOP, nf)
+      .lerp(DUSK_TOP, dusk * 0.6);
+    skyMaterial.uniforms.uMidColor.value
+      .copy(DAY_MID)
+      .lerp(NIGHT_MID, nf)
+      .lerp(DUSK_MID, dusk * 0.65);
+    skyMaterial.uniforms.uHorizonColor.value
+      .copy(DAY_HORIZON)
+      .lerp(NIGHT_HORIZON, nf)
+      .lerp(DUSK_HORIZON, dusk * 0.55);
+
+    if (starsMatRef.current) {
+      starsMatRef.current.opacity = Math.max(0, (nf - 0.25) / 0.75) * 0.85;
+    }
+
+    // Sun & Moon arc across the horizon
+    if (sunDiscRef.current) {
+      const sy = Math.sin(sunAngle) * 140;
+      const sx = Math.cos(sunAngle) * 165;
+      sunDiscRef.current.position.set(sx, sy, -210);
+      sunDiscRef.current.visible = sy > -15;
+    }
+    if (moonGroupRef.current) {
+      const my = -Math.sin(sunAngle) * 120 + 20;
+      const mx = -Math.cos(sunAngle) * 155;
+      moonGroupRef.current.position.set(mx, my, -200);
+      moonGroupRef.current.visible = nf > 0.25 && my > -10;
+    }
+
     if (blimpRef.current) {
-      const angle = t * 0.06 + 0.45;
-      const bx = 54 + Math.cos(angle) * 44;
-      const bz = -72 + Math.sin(angle) * 34;
-      const by = 56 + Math.sin(t * 0.55) * 1.4;
+      const angle = elapsed * 0.055 + 0.45;
+      const bx = 56 + Math.cos(angle) * 48;
+      const bz = -78 + Math.sin(angle) * 38;
+      const by = 64 + Math.sin(elapsed * 0.55) * 1.4;
       blimpRef.current.position.set(bx, by, bz);
       blimpRef.current.rotation.y = -angle;
     }
     if (cloudsRef.current) {
-      cloudsRef.current.rotation.y = Math.sin(t * 0.018) * 0.04;
+      cloudsRef.current.rotation.y = Math.sin(elapsed * 0.015) * 0.04;
     }
   });
 
   return (
     <group>
       <mesh material={skyMaterial}>
-        <sphereGeometry args={[320, 32, 20]} />
+        <sphereGeometry args={[360, 32, 20]} />
       </mesh>
 
       <points>
@@ -154,16 +198,23 @@ export function SkyDome() {
           />
         </bufferGeometry>
         <pointsMaterial
+          ref={starsMatRef}
           color="#e0f2fe"
-          size={1.05}
+          size={1.1}
           sizeAttenuation
           transparent
-          opacity={0.78}
+          opacity={0.4}
         />
       </points>
 
-      {/* Luminous Full Moon */}
-      <group position={[64, 88, -168]}>
+      {/* Luminous Sun */}
+      <mesh ref={sunDiscRef} position={[90, 95, -210]}>
+        <sphereGeometry args={[12, 24, 24]} />
+        <meshBasicMaterial color="#fef08a" />
+      </mesh>
+
+      {/* Luminous Moon */}
+      <group ref={moonGroupRef} position={[-64, 92, -200]}>
         <mesh>
           <sphereGeometry args={[10.5, 24, 24]} />
           <meshStandardMaterial
@@ -174,7 +225,7 @@ export function SkyDome() {
           />
         </mesh>
         <mesh>
-          <sphereGeometry args={[13.2, 24, 24]} />
+          <sphereGeometry args={[13.6, 24, 24]} />
           <meshBasicMaterial
             color="#7dd3fc"
             transparent
@@ -184,53 +235,40 @@ export function SkyDome() {
         </mesh>
       </group>
 
-      {/* Reference-inspired Floating Twilight Planetoids */}
-      {celestialSpheres.map((orb, idx) => (
-        <mesh key={`orb-${idx}`} position={orb.pos}>
-          <sphereGeometry args={[orb.r, 18, 18]} />
-          <meshStandardMaterial
-            color={orb.color}
-            emissive={orb.emissive}
-            emissiveIntensity={0.35}
-            roughness={0.65}
-          />
-        </mesh>
-      ))}
-
-      {/* Stylized Roblox Low-Poly Twilight Clouds */}
+      {/* Stylized Roblox Low-Poly Clouds */}
       <group ref={cloudsRef}>
         {cloudClusters.map((c, idx) => (
           <group key={`cloud-${idx}`} position={c.pos} scale={c.scale}>
             <mesh>
               <boxGeometry args={[14, 3.2, 7]} />
               <meshStandardMaterial
-                color={CITY_THEME.sky.cloudDark}
+                color="#dbeafe"
                 emissive={CITY_THEME.sky.mid}
-                emissiveIntensity={0.28}
+                emissiveIntensity={0.22}
                 transparent
-                opacity={0.82}
+                opacity={0.85}
                 roughness={0.9}
               />
             </mesh>
             <mesh position={[-3.5, 2.0, 0.6]}>
               <boxGeometry args={[7.5, 2.6, 5.5]} />
               <meshStandardMaterial
-                color={CITY_THEME.sky.cloudLight}
+                color="#e0f2fe"
                 emissive={CITY_THEME.sky.mid}
-                emissiveIntensity={0.25}
+                emissiveIntensity={0.2}
                 transparent
-                opacity={0.8}
+                opacity={0.82}
                 roughness={0.9}
               />
             </mesh>
             <mesh position={[3.8, 1.4, -0.5]}>
               <boxGeometry args={[6.5, 2.2, 5.2]} />
               <meshStandardMaterial
-                color={CITY_THEME.sky.cloudLight}
+                color="#e0f2fe"
                 emissive={CITY_THEME.sky.mid}
-                emissiveIntensity={0.25}
+                emissiveIntensity={0.2}
                 transparent
-                opacity={0.8}
+                opacity={0.82}
                 roughness={0.9}
               />
             </mesh>
@@ -238,24 +276,14 @@ export function SkyDome() {
         ))}
       </group>
 
-      {/* Stylized City Airship / Blimp */}
-      <group ref={blimpRef} position={[58, 56, -72]}>
+      {/* Orbiting Airship / Blimp */}
+      <group ref={blimpRef} position={[56, 64, -78]}>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <capsuleGeometry args={[3.1, 10.5, 8, 16]} />
           <meshStandardMaterial
             color={CITY_THEME.architecture.towerBody}
             metalness={0.55}
             roughness={0.3}
-          />
-        </mesh>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[3.16, 3.16, 8.8, 16, 1, true]} />
-          <meshStandardMaterial
-            color={CITY_THEME.accents.rosePink}
-            emissive={CITY_THEME.accents.rosePink}
-            emissiveIntensity={0.45}
-            transparent
-            opacity={0.35}
           />
         </mesh>
         <mesh position={[0, 0, 3.25]}>
@@ -280,7 +308,7 @@ export function SkyDome() {
         </mesh>
       </group>
 
-      {/* Silhouetted Distant City Skyline Ring */}
+      {/* Enormous Distant Galactic Skyline Silhouettes */}
       <instancedMesh
         ref={skylineRef}
         args={[undefined, undefined, distantTowers.length]}
@@ -288,8 +316,8 @@ export function SkyDome() {
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial
           color={CITY_THEME.architecture.towerSilhouetteDark}
-          roughness={0.85}
-          metalness={0.22}
+          roughness={0.82}
+          metalness={0.25}
         />
       </instancedMesh>
     </group>

@@ -10,6 +10,7 @@ import {
   getSignageTexture,
 } from "@/lib/proceduralTextures";
 import type { JourneyStopId } from "@/lib/cityData";
+import { ProfilePortraitFrame } from "./ProfilePortraitFrame";
 
 interface DistrictClickProps {
   onSelectStop: (stopId: JourneyStopId) => void;
@@ -285,6 +286,20 @@ export function SpawnPlaza({ onSelectStop }: DistrictClickProps) {
           <planeGeometry args={[3.4, 0.85]} />
           <meshBasicMaterial map={signTex} />
         </mesh>
+      </group>
+
+      {/* Sudhanva's Actual Photo Display Totem facing Visitors on Spawn Plaza */}
+      <group position={[6.8, 0.15, 60]} rotation={[0, -0.48, 0]}>
+        <mesh position={[0, 0.55, 0]} castShadow>
+          <boxGeometry args={[1.4, 1.1, 0.6]} />
+          <meshStandardMaterial color="#142152" metalness={0.75} roughness={0.25} />
+        </mesh>
+        <ProfilePortraitFrame
+          position={[0, 2.55, 0.12]}
+          width={2.6}
+          height={3.0}
+          accentColor={CITY_THEME.accents.rosePink}
+        />
       </group>
     </group>
   );

@@ -5,12 +5,14 @@ import { CITY_THEME } from "@/lib/cityTheme";
 import { useJourneyStore } from "@/hooks/useJourneyStore";
 import type { JourneyStopId } from "@/lib/cityData";
 import { SkyDome } from "./environment/SkyDome";
+import { DayNightLighting } from "./environment/DayNightLighting";
 import { WorldLandscape } from "./environment/WorldLandscape";
 import { RoadNetwork } from "./environment/RoadNetwork";
 import { CityParks } from "./environment/CityParks";
 import { StreetProps } from "./environment/StreetProps";
 import { TrafficSystem } from "./environment/TrafficSystem";
 import { AerialTraffic } from "./environment/AerialTraffic";
+import { DroidFleet } from "./environment/DroidFleet";
 import { NpcCrowd } from "./environment/NpcCrowd";
 import { SpawnPlaza } from "./buildings/SpawnPlaza";
 import { EducationHall } from "./buildings/EducationHall";
@@ -20,6 +22,9 @@ import { SecurityGateway } from "./buildings/SecurityGateway";
 import { ProjectDistrict } from "./buildings/ProjectDistrict";
 import { ResearchDome } from "./buildings/ResearchDome";
 import { ContactSkydeck } from "./buildings/ContactSkydeck";
+import { DowntownSkyline } from "./buildings/DowntownSkyline";
+import { WaterfrontAndSpaceports } from "./buildings/WaterfrontAndSpaceports";
+import { GalacticMarket } from "./buildings/GalacticMarket";
 import { ProjectInteriorStage } from "./buildings/ProjectInteriorStage";
 import { SudhanvaCharacter } from "./SudhanvaCharacter";
 import { JourneyManager } from "./JourneyManager";
@@ -46,32 +51,8 @@ export function CityWorld() {
 
   return (
     <>
-      {/* Luminous Cobalt-Azure Atmospheric Fog matching Reference */}
-      <fog attach="fog" args={[CITY_THEME.sky.fog, 115, 360]} />
-
-      {/* Balanced Twilight Lighting */}
-      <hemisphereLight
-        args={[CITY_THEME.lighting.hemiSky, CITY_THEME.lighting.hemiGround, 1.15]}
-      />
-      <directionalLight
-        position={[65, 95, 72]}
-        intensity={1.55}
-        color={CITY_THEME.lighting.sunColor}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-near={10}
-        shadow-camera-far={340}
-        shadow-camera-left={-130}
-        shadow-camera-right={130}
-        shadow-camera-top={130}
-        shadow-camera-bottom={-130}
-        shadow-bias={-0.0004}
-      />
-      <directionalLight
-        position={[-65, 48, -75]}
-        intensity={0.7}
-        color={CITY_THEME.lighting.rimColor}
-      />
+      {/* Dynamic Automatic & Manual Day / Sunset / Night Cycle Lighting & Fog */}
+      <DayNightLighting />
 
       {/* Strategic Plaza & District Accent Pool Lights */}
       <pointLight position={[0, 6.5, 44]} intensity={22} distance={38} color={CITY_THEME.accents.cyan} />
@@ -90,6 +71,7 @@ export function CityWorld() {
       <StreetProps />
       <TrafficSystem />
       <AerialTraffic />
+      <DroidFleet />
       <NpcCrowd />
 
       <SpawnPlaza onSelectStop={handleSelectStop} />
@@ -103,6 +85,9 @@ export function CityWorld() {
       />
       <ResearchDome onSelectStop={handleSelectStop} />
       <ContactSkydeck onSelectStop={handleSelectStop} />
+      <DowntownSkyline />
+      <WaterfrontAndSpaceports />
+      <GalacticMarket />
       <ProjectInteriorStage projectId={activeProjectId} />
 
       <SudhanvaCharacter />

@@ -13,6 +13,8 @@ interface NpcSpec {
   pantsColor: string;
   skinColor: string;
   hairColor: string;
+  headgear?: "none" | "visor" | "helmet" | "antennae" | "crest" | "hood";
+  accentColor?: string;
   path?: [number, number, number][];
   staticPos?: [number, number, number];
   staticYaw?: number;
@@ -130,10 +132,92 @@ const NPCS: NpcSpec[] = [
   { id: "npc-k4", behavior: "kiosk", shirtColor: "#fb923c", pantsColor: "#0f172a", skinColor: "#f0c29e", hairColor: "#18181b", staticPos: [11.5, 0.15, 42.0], staticYaw: Math.PI / 2, speed: 0, phase: 4.0 },
 
   // Small Conversational Groups
-  { id: "npc-c1", behavior: "chat", shirtColor: "#ec4899", pantsColor: "#0f172a", skinColor: "#e8b48e", hairColor: "#18181b", staticPos: [21.5, 0.15, 57], staticYaw: -0.6, speed: 0, phase: 0.4 },
-  { id: "npc-c2", behavior: "chat", shirtColor: "#38bdf8", pantsColor: "#1e293b", skinColor: "#d99b72", hairColor: "#451a03", staticPos: [23.2, 0.15, 55.6], staticYaw: 2.5, speed: 0, phase: 1.9 },
-  { id: "npc-c3", behavior: "chat", shirtColor: "#10b981", pantsColor: "#0f172a", skinColor: "#b87952", hairColor: "#18181b", staticPos: [-22.0, 0.15, 44], staticYaw: 0.7, speed: 0, phase: 2.6 },
-  { id: "npc-c4", behavior: "chat", shirtColor: "#a855f7", pantsColor: "#1e1b4b", skinColor: "#f0c29e", hairColor: "#27272a", staticPos: [-20.4, 0.15, 45.4], staticYaw: -2.4, speed: 0, phase: 3.4 },
+  { id: "npc-c1", behavior: "chat", shirtColor: "#ec4899", pantsColor: "#0f172a", skinColor: "#e8b48e", hairColor: "#18181b", headgear: "visor", accentColor: "#38bdf8", staticPos: [21.5, 0.15, 57], staticYaw: -0.6, speed: 0, phase: 0.4 },
+  { id: "npc-c2", behavior: "chat", shirtColor: "#38bdf8", pantsColor: "#1e293b", skinColor: "#7dd3fc", hairColor: "#0284c7", headgear: "antennae", accentColor: "#f43f97", staticPos: [23.2, 0.15, 55.6], staticYaw: 2.5, speed: 0, phase: 1.9 },
+  { id: "npc-c3", behavior: "chat", shirtColor: "#10b981", pantsColor: "#0f172a", skinColor: "#b87952", hairColor: "#18181b", headgear: "hood", accentColor: "#10b981", staticPos: [-22.0, 0.15, 44], staticYaw: 0.7, speed: 0, phase: 2.6 },
+  { id: "npc-c4", behavior: "chat", shirtColor: "#a855f7", pantsColor: "#1e1b4b", skinColor: "#86efac", hairColor: "#15803d", headgear: "crest", accentColor: "#fb923c", staticPos: [-20.4, 0.15, 45.4], staticYaw: -2.4, speed: 0, phase: 3.4 },
+
+  // Spaceport Pilots, Harbor Engineers & Galactic Market Citizens
+  {
+    id: "npc-pilot-w",
+    behavior: "walk",
+    shirtColor: "#ea580c",
+    pantsColor: "#ea580c",
+    skinColor: "#e8b48e",
+    hairColor: "#27272a",
+    headgear: "helmet",
+    accentColor: "#f8fafc",
+    path: [[-84, 0.15, 36], [-84, 0.15, 48], [-98, 0.15, 52], [-84, 0.15, 48]],
+    speed: 2.6,
+    phase: 0.9,
+  },
+  {
+    id: "npc-harbor-eng",
+    behavior: "walk",
+    shirtColor: "#f59e0b",
+    pantsColor: "#1e293b",
+    skinColor: "#c6865c",
+    hairColor: "#18181b",
+    headgear: "helmet",
+    accentColor: "#facc15",
+    path: [[106, 0.25, 4], [106, 0.25, 26], [106, 0.25, 46]],
+    speed: 2.4,
+    phase: 2.2,
+  },
+  {
+    id: "npc-market-w1",
+    behavior: "walk",
+    shirtColor: "#6366f1",
+    pantsColor: "#0f172a",
+    skinColor: "#a5b4fc",
+    hairColor: "#312e81",
+    headgear: "crest",
+    accentColor: "#38bdf8",
+    path: [[-22, 0.15, 14], [-14, 0.15, 14], [-14, 0.15, -16], [-22, 0.15, -16]],
+    speed: 2.5,
+    phase: 1.3,
+  },
+  {
+    id: "npc-market-e1",
+    behavior: "walk",
+    shirtColor: "#14b8a6",
+    pantsColor: "#1e1b4b",
+    skinColor: "#6ee7b7",
+    hairColor: "#065f46",
+    headgear: "antennae",
+    accentColor: "#f43f97",
+    path: [[14, 0.15, 14], [22, 0.15, 14], [22, 0.15, -16], [14, 0.15, -16]],
+    speed: 2.6,
+    phase: 3.1,
+  },
+  {
+    id: "npc-sec-pilot",
+    behavior: "chat",
+    shirtColor: "#0f172a",
+    pantsColor: "#1e293b",
+    skinColor: "#f0c29e",
+    hairColor: "#18181b",
+    headgear: "visor",
+    accentColor: "#f43f97",
+    staticPos: [82, 0.15, 34],
+    staticYaw: -1.4,
+    speed: 0,
+    phase: 1.1,
+  },
+  {
+    id: "npc-merchant-plaza",
+    behavior: "kiosk",
+    shirtColor: "#be185d",
+    pantsColor: "#0f172a",
+    skinColor: "#fdba74",
+    hairColor: "#431407",
+    headgear: "hood",
+    accentColor: "#fbbf24",
+    staticPos: [-19, 0.15, 11.2],
+    staticYaw: Math.PI / 2,
+    speed: 0,
+    phase: 2.7,
+  },
 ];
 
 export function NpcCrowd() {
@@ -244,6 +328,17 @@ export function NpcCrowd() {
               <boxGeometry args={[0.92, 0.98, 0.5]} />
               <meshStandardMaterial color={npc.shirtColor} roughness={0.6} />
             </mesh>
+            {/* Galactic Utility Chest Trim */}
+            {npc.accentColor && (
+              <mesh position={[0, 1.48, 0.27]}>
+                <boxGeometry args={[0.56, 0.14, 0.04]} />
+                <meshStandardMaterial
+                  color={npc.accentColor}
+                  emissive={npc.accentColor}
+                  emissiveIntensity={0.85}
+                />
+              </mesh>
+            )}
             {/* Head */}
             <mesh position={[0, 2.22, 0]} castShadow>
               <boxGeometry args={[0.74, 0.74, 0.74]} />
@@ -254,6 +349,55 @@ export function NpcCrowd() {
               <boxGeometry args={[0.78, 0.24, 0.78]} />
               <meshStandardMaterial color={npc.hairColor} roughness={0.75} />
             </mesh>
+            {/* Sci-Fi / Galactic Headgear & Alien Silhouettes */}
+            {npc.headgear === "visor" && (
+              <mesh position={[0, 2.26, 0.39]}>
+                <boxGeometry args={[0.64, 0.18, 0.08]} />
+                <meshStandardMaterial
+                  color={npc.accentColor ?? "#38bdf8"}
+                  emissive={npc.accentColor ?? "#38bdf8"}
+                  emissiveIntensity={1.6}
+                />
+              </mesh>
+            )}
+            {npc.headgear === "helmet" && (
+              <group position={[0, 2.38, 0]}>
+                <mesh castShadow>
+                  <boxGeometry args={[0.84, 0.56, 0.84]} />
+                  <meshStandardMaterial color={npc.accentColor ?? "#f8fafc"} metalness={0.5} roughness={0.35} />
+                </mesh>
+                <mesh position={[0, -0.04, 0.43]}>
+                  <boxGeometry args={[0.68, 0.22, 0.04]} />
+                  <meshStandardMaterial color="#f59e0b" emissive="#f59e0b" emissiveIntensity={1.2} />
+                </mesh>
+              </group>
+            )}
+            {npc.headgear === "antennae" && (
+              <>
+                {[-0.22, 0.22].map((ax) => (
+                  <mesh key={`ant-${ax}`} position={[ax, 2.86, 0]}>
+                    <cylinderGeometry args={[0.04, 0.06, 0.46, 6]} />
+                    <meshStandardMaterial
+                      color={npc.skinColor}
+                      emissive={npc.accentColor ?? "#38bdf8"}
+                      emissiveIntensity={0.4}
+                    />
+                  </mesh>
+                ))}
+              </>
+            )}
+            {npc.headgear === "crest" && (
+              <mesh position={[0, 2.74, -0.04]} castShadow>
+                <boxGeometry args={[0.24, 0.42, 0.82]} />
+                <meshStandardMaterial color={npc.accentColor ?? "#f43f97"} roughness={0.4} />
+              </mesh>
+            )}
+            {npc.headgear === "hood" && (
+              <mesh position={[0, 2.32, -0.08]} castShadow>
+                <boxGeometry args={[0.88, 0.84, 0.82]} />
+                <meshStandardMaterial color={npc.shirtColor} roughness={0.85} />
+              </mesh>
+            )}
             {/* Left Arm */}
             <mesh
               ref={(el) => {
