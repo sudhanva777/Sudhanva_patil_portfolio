@@ -27,12 +27,12 @@ function shortestAngleDiff(current: number, target: number): number {
 
 function resolveGroundElevation(x: number, z: number): number {
   // Contact Skydeck elevated surface
-  if (Math.abs(x) <= 9.2 && z <= -71 && z >= -85) {
+  if (Math.abs(x) <= 10.8 && z <= -116 && z >= -132) {
     return 3.2;
   }
-  // Sloped ramp from Z=-62 (0.15) to Z=-71 (3.2)
-  if (Math.abs(x) <= 2.6 && z < -62 && z > -71) {
-    const t = (-62 - z) / 9.0;
+  // Sloped ramp from Z=-104 (0.15) to Z=-116 (3.2)
+  if (Math.abs(x) <= 3.1 && z < -104 && z > -116) {
+    const t = (-104 - z) / 12.0;
     return THREE.MathUtils.lerp(0.15, 3.2, Math.max(0, Math.min(1, t)));
   }
   return 0.15;
@@ -48,10 +48,10 @@ function collidesWithBuildings(x: number, z: number, radius = 0.65): boolean {
     return true;
   }
   // Prevent stepping off the elevated Skydeck drop-off except down the ramp
-  if (z < -70.8 && Math.abs(x) > 2.4 && Math.abs(x) > 8.6) {
+  if (z < -115.6 && Math.abs(x) > 3.0 && Math.abs(x) > 10.2) {
     return true;
   }
-  if (z < -70.8 && z > -71.5 && Math.abs(x) > 2.4) {
+  if (z < -115.6 && z > -116.5 && Math.abs(x) > 3.0) {
     return true;
   }
   for (const b of BUILDING_COLLIDERS) {
@@ -112,8 +112,8 @@ export function JourneyManager() {
     const store = useJourneyStore.getState();
     const stop = JOURNEY_STOPS[store.currentStopIndex];
 
-    // 1. Welcome state
-    if (store.phase === "welcome") {
+    // 1. Intro or Welcome state
+    if (store.phase === "intro" || store.phase === "welcome") {
       const diff = shortestAngleDiff(characterPose.yaw, stop.arrivalYaw);
       characterPose.yaw += diff * Math.min(1, dt * 6);
       characterPose.speed = 0;

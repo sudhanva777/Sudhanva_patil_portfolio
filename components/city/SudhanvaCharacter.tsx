@@ -160,7 +160,7 @@ export function SudhanvaCharacter() {
   });
 
   return (
-    <group ref={rootRef} position={[0, 0.15, 35]} rotation={[0, Math.PI - 0.22, 0]}>
+    <group ref={rootRef} position={[0, 0.15, 62]} rotation={[0, Math.PI - 0.18, 0]}>
       {/* Ground contact shadow disc */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.7, 20]} />

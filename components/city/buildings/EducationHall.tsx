@@ -36,7 +36,7 @@ export function EducationHall({
 
   return (
     <group
-      position={[-24, 0.15, 29]}
+      position={[-40, 0.15, 56]}
       onClick={(e) => {
         e.stopPropagation();
         onSelectStop("education");

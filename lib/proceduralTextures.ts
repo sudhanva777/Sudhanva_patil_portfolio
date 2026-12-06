@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { CITY_THEME } from "./cityTheme";
 
 const textureCache = new Map<string, THREE.CanvasTexture>();
 
@@ -230,23 +231,23 @@ export function getAsphaltTexture(): THREE.CanvasTexture {
 
   const { canvas, ctx } = createCanvas(256, 256);
   if (ctx) {
-    ctx.fillStyle = "#162036";
+    ctx.fillStyle = CITY_THEME.ground.asphalt;
     ctx.fillRect(0, 0, 256, 256);
 
     for (let y = 0; y < 256; y += 4) {
       for (let x = 0; x < 256; x += 4) {
         const hash = ((x * 73856093) ^ (y * 19349663)) & 255;
         if (hash < 45) {
-          ctx.fillStyle = "rgba(255,255,255,0.035)";
+          ctx.fillStyle = "rgba(125,211,252,0.035)";
           ctx.fillRect(x, y, 2, 2);
         } else if (hash > 220) {
-          ctx.fillStyle = "rgba(0,0,0,0.16)";
+          ctx.fillStyle = "rgba(9,22,66,0.22)";
           ctx.fillRect(x, y, 2, 2);
         }
       }
     }
   }
-  return finalizeTexture(key, canvas, 6, 6);
+  return finalizeTexture(key, canvas, 8, 8);
 }
 
 export function getPlazaTileTexture(): THREE.CanvasTexture {
@@ -256,22 +257,65 @@ export function getPlazaTileTexture(): THREE.CanvasTexture {
 
   const { canvas, ctx } = createCanvas(256, 256);
   if (ctx) {
-    ctx.fillStyle = "#222f4d";
+    ctx.fillStyle = CITY_THEME.ground.plazaBase;
     ctx.fillRect(0, 0, 256, 256);
 
     const step = 64;
     for (let y = 0; y < 256; y += step) {
       for (let x = 0; x < 256; x += step) {
         const alt = (x / step + y / step) % 2 === 0;
-        ctx.fillStyle = alt ? "#2b3b61" : "#243252";
+        ctx.fillStyle = alt ? CITY_THEME.ground.plazaAlt : CITY_THEME.ground.plazaBase;
         ctx.fillRect(x + 2, y + 2, step - 4, step - 4);
-        ctx.strokeStyle = "rgba(129, 140, 248, 0.16)";
+        ctx.strokeStyle = "rgba(244, 63, 151, 0.22)";
         ctx.lineWidth = 1.5;
         ctx.strokeRect(x + 2, y + 2, step - 4, step - 4);
       }
     }
   }
-  return finalizeTexture(key, canvas, 8, 8);
+  return finalizeTexture(key, canvas, 14, 14);
+}
+
+export function getKioskScreenTexture(
+  title: string,
+  subtitle: string,
+  accentColor: string
+): THREE.CanvasTexture {
+  const key = `kiosk-${title}-${accentColor}`;
+  const cached = textureCache.get(key);
+  if (cached) return cached;
+
+  const { canvas, ctx } = createCanvas(512, 320);
+  if (ctx) {
+    ctx.fillStyle = "#0a1744";
+    ctx.fillRect(0, 0, 512, 320);
+
+    const grad = ctx.createLinearGradient(0, 0, 512, 320);
+    grad.addColorStop(0, `${accentColor}44`);
+    grad.addColorStop(1, "rgba(244,63,151,0.18)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 320);
+
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(8, 8, 496, 304);
+
+    // Stylized dashboard bars/telemetry preview
+    ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+    ctx.fillRect(28, 175, 456, 110);
+    for (let i = 0; i < 6; i++) {
+      const barH = 30 + ((i * 23) % 65);
+      ctx.fillStyle = i % 2 === 0 ? accentColor : CITY_THEME.accents.rosePink;
+      ctx.fillRect(46 + i * 72, 268 - barH, 44, barH);
+    }
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "800 34px Inter, system-ui, sans-serif";
+    ctx.fillText(title, 28, 66);
+    ctx.fillStyle = CITY_THEME.accents.cyan;
+    ctx.font = "600 21px Inter, system-ui, sans-serif";
+    ctx.fillText(subtitle, 28, 114);
+  }
+  return finalizeTexture(key, canvas);
 }
 
 export function getWindowGridTexture(

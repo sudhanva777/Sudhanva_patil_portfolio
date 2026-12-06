@@ -45,7 +45,7 @@ export function ResearchDome({
 
   return (
     <group
-      position={[18, 0.15, -60]}
+      position={[32, 0.15, -104]}
       onClick={(e) => {
         e.stopPropagation();
         onSelectStop("research-innovation");

@@ -27,6 +27,8 @@ export function JourneyControls() {
   const restartFromBeginning = useJourneyStore((s) => s.restartFromBeginning);
   const setMode = useJourneyStore((s) => s.setMode);
 
+  if (phase === "intro") return null;
+
   const isPaused = phase === "paused";
   const isCompleted = phase === "completed";
 

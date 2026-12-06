@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { JOURNEY_STOPS, type JourneyStopId } from "@/lib/cityData";
 
 export type JourneyPhase =
+  | "intro"
   | "welcome"
   | "walking"
   | "presenting"
@@ -15,8 +16,8 @@ export type CharacterAnimState = "idle" | "walk" | "turn" | "wave" | "interact";
 export const characterPose = {
   x: 0,
   y: 0.15,
-  z: 35,
-  yaw: Math.PI - 0.22,
+  z: 62,
+  yaw: Math.PI - 0.18,
   speed: 0,
   anim: "wave" as CharacterAnimState,
 };
@@ -33,6 +34,7 @@ export interface JourneyStore {
   mobileMove: { x: number; y: number }; // touch joystick for mobile manual mode
 
   // Actions
+  skipIntro: () => void;
   startJourney: () => void;
   pauseJourney: () => void;
   resumeJourney: () => void;
@@ -51,7 +53,7 @@ export interface JourneyStore {
 }
 
 export const useJourneyStore = create<JourneyStore>((set, get) => ({
-  phase: "welcome",
+  phase: "intro",
   mode: "guided",
   currentStopIndex: 0,
   activeProjectId: null,
@@ -60,6 +62,14 @@ export const useJourneyStore = create<JourneyStore>((set, get) => ({
   dwellProgress: 0,
   teleportNonce: 0,
   mobileMove: { x: 0, y: 0 },
+
+  skipIntro: () => {
+    set((s) => ({
+      phase: "welcome",
+      currentStopIndex: 0,
+      teleportNonce: s.teleportNonce + 1,
+    }));
+  },
 
   startJourney: () => {
     set({

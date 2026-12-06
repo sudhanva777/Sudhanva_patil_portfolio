@@ -20,6 +20,16 @@ const CityCanvas = dynamic(
 export function DeveloperCityExperience() {
   const [canvasReady, setCanvasReady] = useState(false);
 
+  // Respect prefers-reduced-motion: skip cinematic aerial flyover automatically
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      useJourneyStore.getState().skipIntro();
+    }
+  }, []);
+
   // Keyboard accessibility shortcuts: Space pauses/resumes guided tour, Escape closes modals
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

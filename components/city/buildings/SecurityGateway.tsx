@@ -48,7 +48,7 @@ export function SecurityGateway({
 
   return (
     <group
-      position={[-18, 0.15, -2]}
+      position={[-32, 0.15, -2]}
       onClick={(e) => {
         e.stopPropagation();
         onSelectStop("network-security");

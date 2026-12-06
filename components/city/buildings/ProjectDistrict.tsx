@@ -161,7 +161,7 @@ export function ProjectDistrict({
       })}
 
       {/* Compact Systems & Testing Pavilion in Software Engineering Block */}
-      <group position={[-60, 0.15, -32]}>
+      <group position={[-104, 0.15, -61]}>
         <mesh position={[0, 3.6, 0]} castShadow receiveShadow>
           <boxGeometry args={[7.2, 7.2, 7.2]} />
           <meshStandardMaterial color="#1c263b" metalness={0.55} roughness={0.35} />

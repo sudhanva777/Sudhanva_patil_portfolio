@@ -60,7 +60,7 @@ export function NetworkHub({
 
   return (
     <group
-      position={[-48, 0.15, -2]}
+      position={[-86, 0.15, -2]}
       onClick={(e) => {
         e.stopPropagation();
         onSelectStop("network-engineering");

@@ -1,11 +1,15 @@
 "use client";
 
 import { useCallback } from "react";
+import { CITY_THEME } from "@/lib/cityTheme";
 import { useJourneyStore } from "@/hooks/useJourneyStore";
 import type { JourneyStopId } from "@/lib/cityData";
 import { SkyDome } from "./environment/SkyDome";
 import { RoadNetwork } from "./environment/RoadNetwork";
 import { StreetProps } from "./environment/StreetProps";
+import { TrafficSystem } from "./environment/TrafficSystem";
+import { AerialTraffic } from "./environment/AerialTraffic";
+import { NpcCrowd } from "./environment/NpcCrowd";
 import { SpawnPlaza } from "./buildings/SpawnPlaza";
 import { EducationHall } from "./buildings/EducationHall";
 import { ExperienceOffice } from "./buildings/ExperienceOffice";
@@ -40,43 +44,49 @@ export function CityWorld() {
 
   return (
     <>
-      <fog attach="fog" args={["#182142", 62, 185]} />
+      {/* Luminous Cobalt-Azure Atmospheric Fog matching Reference */}
+      <fog attach="fog" args={[CITY_THEME.sky.fog, 95, 310]} />
 
-      {/* Warm + cool balanced twilight city lighting */}
-      <hemisphereLight args={["#93c5fd", "#1e293b", 1.05]} />
+      {/* Balanced Twilight Lighting */}
+      <hemisphereLight
+        args={[CITY_THEME.lighting.hemiSky, CITY_THEME.lighting.hemiGround, 1.15]}
+      />
       <directionalLight
-        position={[45, 76, 52]}
-        intensity={1.65}
-        color="#e2e8f0"
+        position={[65, 95, 72]}
+        intensity={1.55}
+        color={CITY_THEME.lighting.sunColor}
         castShadow
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-near={5}
-        shadow-camera-far={230}
-        shadow-camera-left={-90}
-        shadow-camera-right={90}
-        shadow-camera-top={90}
-        shadow-camera-bottom={-90}
+        shadow-camera-near={10}
+        shadow-camera-far={340}
+        shadow-camera-left={-130}
+        shadow-camera-right={130}
+        shadow-camera-top={130}
+        shadow-camera-bottom={-130}
         shadow-bias={-0.0004}
       />
       <directionalLight
-        position={[-40, 38, -50]}
-        intensity={0.65}
-        color="#a78bfa"
+        position={[-65, 48, -75]}
+        intensity={0.7}
+        color={CITY_THEME.lighting.rimColor}
       />
 
-      {/* Warm plaza & key district accent point lights */}
-      <pointLight position={[0, 5.5, 24.5]} intensity={18} distance={30} color="#38bdf8" />
-      <pointLight position={[0, 5, 35]} intensity={14} distance={24} color="#fbbf24" />
-      <pointLight position={[-16, 5, 29]} intensity={11} distance={20} color="#fbbf24" />
-      <pointLight position={[16, 5, 29]} intensity={11} distance={20} color="#34d399" />
-      <pointLight position={[-42, 6, -2]} intensity={12} distance={24} color="#38bdf8" />
-      <pointLight position={[-14, 6, -2]} intensity={12} distance={22} color="#f59e0b" />
-      <pointLight position={[18, 7, -60]} intensity={14} distance={26} color="#a78bfa" />
-      <pointLight position={[0, 7, -76]} intensity={16} distance={28} color="#fbbf24" />
+      {/* Strategic Plaza & District Accent Pool Lights */}
+      <pointLight position={[0, 6.5, 44]} intensity={22} distance={38} color={CITY_THEME.accents.cyan} />
+      <pointLight position={[0, 5.5, 62]} intensity={16} distance={28} color={CITY_THEME.accents.rosePink} />
+      <pointLight position={[-28, 6, 56]} intensity={14} distance={26} color={CITY_THEME.accents.coralAmber} />
+      <pointLight position={[28, 6, 56]} intensity={14} distance={26} color={CITY_THEME.accents.emerald} />
+      <pointLight position={[-76, 7, -2]} intensity={16} distance={32} color={CITY_THEME.accents.cyan} />
+      <pointLight position={[-22, 7, -2]} intensity={16} distance={30} color={CITY_THEME.accents.rosePink} />
+      <pointLight position={[32, 8, -104]} intensity={18} distance={32} color={CITY_THEME.accents.violet} />
+      <pointLight position={[0, 8, -122]} intensity={20} distance={34} color={CITY_THEME.accents.rosePink} />
 
       <SkyDome />
       <RoadNetwork />
       <StreetProps />
+      <TrafficSystem />
+      <AerialTraffic />
+      <NpcCrowd />
 
       <SpawnPlaza onSelectStop={handleSelectStop} />
       <EducationHall onSelectStop={handleSelectStop} />

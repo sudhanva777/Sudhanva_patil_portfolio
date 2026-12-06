@@ -3,23 +3,104 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { getSignageTexture } from "@/lib/proceduralTextures";
+import { CITY_THEME } from "@/lib/cityTheme";
+import {
+  getDistrictBillboardTexture,
+  getKioskScreenTexture,
+  getSignageTexture,
+} from "@/lib/proceduralTextures";
 import type { JourneyStopId } from "@/lib/cityData";
 
 interface DistrictClickProps {
   onSelectStop: (stopId: JourneyStopId) => void;
 }
 
+const PLAZA_KIOSKS: {
+  id: string;
+  stopId: JourneyStopId;
+  pos: [number, number, number];
+  rotY: number;
+  title: string;
+  subtitle: string;
+  accent: string;
+}[] = [
+  {
+    id: "kiosk-edu",
+    stopId: "education",
+    pos: [-12.0, 0.15, 53.5],
+    rotY: Math.PI / 2,
+    title: "M.Tech. RVCE",
+    subtitle: "Computer Network Eng.",
+    accent: CITY_THEME.accents.cyan,
+  },
+  {
+    id: "kiosk-exp",
+    stopId: "experience",
+    pos: [12.0, 0.15, 53.5],
+    rotY: -Math.PI / 2,
+    title: "Inventeron AI",
+    subtitle: "Forecasting Internship",
+    accent: CITY_THEME.accents.emerald,
+  },
+  {
+    id: "kiosk-sec",
+    stopId: "network-security",
+    pos: [-13.2, 0.15, 42.0],
+    rotY: Math.PI / 2,
+    title: "Network Security",
+    subtitle: "IDS · DDoS · eBPF · Auth",
+    accent: CITY_THEME.accents.rosePink,
+  },
+  {
+    id: "kiosk-ai",
+    stopId: "project-insightflow",
+    pos: [13.2, 0.15, 42.0],
+    rotY: -Math.PI / 2,
+    title: "InsightFlow AI",
+    subtitle: "Sandboxed LLM Execution",
+    accent: CITY_THEME.accents.violet,
+  },
+];
+
 export function SpawnPlaza({ onSelectStop }: DistrictClickProps) {
   const ringRef = useRef<THREE.Mesh>(null);
   const jetRef = useRef<THREE.Mesh>(null);
+
   const signTex = useMemo(
     () =>
       getSignageTexture(
         "SPAWN PLAZA",
-        "Click Start Journey or Any District",
-        "#38bdf8"
+        "Click Start Journey or Explore Kiosks",
+        CITY_THEME.accents.rosePink
       ),
+    []
+  );
+
+  const kioskTextures = useMemo(() => {
+    const map = new Map<string, THREE.CanvasTexture>();
+    PLAZA_KIOSKS.forEach((k) => {
+      map.set(k.id, getKioskScreenTexture(k.title, k.subtitle, k.accent));
+    });
+    return map;
+  }, []);
+
+  const pylonBillboards = useMemo(
+    () => [
+      {
+        pos: [-17.5, 0.15, 47] as [number, number, number],
+        rotY: 0.45,
+        tex: getDistrictBillboardTexture("Network & AI", "M.Tech. Portfolio", "network", CITY_THEME.accents.cyan),
+        frame: CITY_THEME.accents.rosePink,
+        stopId: "network-engineering" as JourneyStopId,
+      },
+      {
+        pos: [17.5, 0.15, 47] as [number, number, number],
+        rotY: -0.45,
+        tex: getDistrictBillboardTexture("AI & Security", "Flagship Projects", "security", CITY_THEME.accents.rosePink),
+        frame: CITY_THEME.accents.rosePink,
+        stopId: "project-ai-security" as JourneyStopId,
+      },
+    ],
     []
   );
 
@@ -35,98 +116,173 @@ export function SpawnPlaza({ onSelectStop }: DistrictClickProps) {
 
   return (
     <group>
-      {/* Ceremonial Stepped Fountain Terrace at Z = 24.5 */}
+      {/* Ceremonial Stepped Fountain Terrace at Z = 44 */}
       <group
-        position={[0, 0.15, 24.5]}
+        position={[0, 0.15, 44]}
         onClick={(e) => {
           e.stopPropagation();
           onSelectStop("spawn-plaza");
         }}
       >
-        {/* Step 1, 2, 3 wide stone stairs facing Sudhanva (+Z) & North (-Z) */}
-        <mesh position={[0, 0.1, 0]} receiveShadow>
-          <boxGeometry args={[12.8, 0.2, 10.6]} />
-          <meshStandardMaterial color="#273554" roughness={0.65} />
+        <mesh position={[0, 0.12, 0]} receiveShadow>
+          <boxGeometry args={[14.4, 0.24, 14.4]} />
+          <meshStandardMaterial color="#1f285e" roughness={0.28} metalness={0.45} />
         </mesh>
-        <mesh position={[0, 0.26, 0]} receiveShadow>
-          <boxGeometry args={[10.8, 0.2, 8.8]} />
-          <meshStandardMaterial color="#314166" roughness={0.6} />
+        <mesh position={[0, 0.28, 0]} receiveShadow>
+          <boxGeometry args={[11.6, 0.24, 11.6]} />
+          <meshStandardMaterial color="#2a3578" roughness={0.25} metalness={0.45} />
         </mesh>
-        {/* Subtle glowing step edge trim */}
-        <mesh position={[0, 0.18, 4.42]}>
-          <boxGeometry args={[10.8, 0.04, 0.08]} />
+        {/* Glowing step edge trim */}
+        <mesh position={[0, 0.2, 5.82]}>
+          <boxGeometry args={[11.6, 0.06, 0.1]} />
           <meshStandardMaterial
-            color="#38bdf8"
-            emissive="#38bdf8"
-            emissiveIntensity={0.85}
+            color={CITY_THEME.accents.rosePink}
+            emissive={CITY_THEME.accents.rosePink}
+            emissiveIntensity={1.2}
           />
         </mesh>
 
         {/* Tiered Glowing Cyan Fountain */}
-        <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[3.1, 3.4, 0.55, 8]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.45} metalness={0.45} />
+        <mesh position={[0, 0.6, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[3.4, 3.7, 0.6, 8]} />
+          <meshStandardMaterial color="#142152" roughness={0.4} metalness={0.5} />
         </mesh>
-        <mesh position={[0, 0.85, 0]}>
-          <cylinderGeometry args={[2.75, 2.75, 0.08, 24]} />
+        <mesh position={[0, 0.92, 0]}>
+          <cylinderGeometry args={[3.0, 3.0, 0.08, 24]} />
           <meshStandardMaterial
-            color="#38bdf8"
-            emissive="#0ea5e9"
-            emissiveIntensity={1.1}
-            roughness={0.12}
+            color={CITY_THEME.accents.cyan}
+            emissive={CITY_THEME.accents.cyan}
+            emissiveIntensity={1.25}
+            roughness={0.1}
             metalness={0.5}
           />
         </mesh>
-
-        {/* Second Tier Basin */}
-        <mesh position={[0, 1.35, 0]} castShadow>
-          <cylinderGeometry args={[1.35, 1.55, 0.9, 8]} />
-          <meshStandardMaterial color="#1e293b" metalness={0.55} roughness={0.35} />
+        <mesh position={[0, 1.45, 0]} castShadow>
+          <cylinderGeometry args={[1.45, 1.65, 0.95, 8]} />
+          <meshStandardMaterial color="#142152" metalness={0.55} roughness={0.35} />
         </mesh>
-        <mesh position={[0, 1.84, 0]}>
-          <cylinderGeometry args={[1.15, 1.15, 0.08, 16]} />
-          <meshStandardMaterial
-            color="#7dd3fc"
-            emissive="#38bdf8"
-            emissiveIntensity={1.25}
-          />
-        </mesh>
-
-        {/* Central Water Jet Spire */}
-        <mesh ref={jetRef} position={[0, 2.55, 0]}>
-          <cylinderGeometry args={[0.18, 0.36, 1.5, 12]} />
+        <mesh position={[0, 1.96, 0]}>
+          <cylinderGeometry args={[1.22, 1.22, 0.08, 16]} />
           <meshStandardMaterial
             color="#bae6fd"
-            emissive="#38bdf8"
-            emissiveIntensity={1.6}
+            emissive={CITY_THEME.accents.cyan}
+            emissiveIntensity={1.35}
+          />
+        </mesh>
+        <mesh ref={jetRef} position={[0, 2.75, 0]}>
+          <cylinderGeometry args={[0.2, 0.38, 1.65, 12]} />
+          <meshStandardMaterial
+            color="#e0f2fe"
+            emissive={CITY_THEME.accents.cyan}
+            emissiveIntensity={1.7}
             transparent
             opacity={0.85}
           />
         </mesh>
-
-        {/* Rotating Halo Ring */}
-        <mesh ref={ringRef} position={[0, 3.6, 0]} rotation={[0.3, 0, 0.15]}>
-          <torusGeometry args={[1.45, 0.07, 10, 32]} />
+        <mesh ref={ringRef} position={[0, 3.9, 0]} rotation={[0.3, 0, 0.15]}>
+          <torusGeometry args={[1.55, 0.08, 10, 32]} />
           <meshStandardMaterial
-            color="#818cf8"
-            emissive="#6366f1"
-            emissiveIntensity={1.5}
+            color={CITY_THEME.accents.rosePink}
+            emissive={CITY_THEME.accents.rosePink}
+            emissiveIntensity={1.6}
           />
         </mesh>
       </group>
 
-      {/* Low Plaza Welcome Placard beside Sudhanva (doesn't obstruct skyline) */}
-      <group position={[-5.2, 0.15, 34.5]} rotation={[0, 0.45, 0]}>
+      {/* Interactive Terminal Kiosks lining Spawn Plaza (inspired by Image 1!) */}
+      {PLAZA_KIOSKS.map((k) => {
+        const tex = kioskTextures.get(k.id);
+        return (
+          <group
+            key={k.id}
+            position={k.pos}
+            rotation={[0, k.rotY, 0]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectStop(k.stopId);
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = "auto";
+            }}
+          >
+            {/* Console Desk Base */}
+            <mesh position={[0, 0.55, 0]} castShadow>
+              <boxGeometry args={[1.9, 1.1, 1.35]} />
+              <meshStandardMaterial color="#182557" metalness={0.55} roughness={0.35} />
+            </mesh>
+            {/* Glowing Coral-Amber Console Button Pad */}
+            <mesh position={[0, 1.14, 0.28]}>
+              <boxGeometry args={[1.35, 0.12, 0.48]} />
+              <meshStandardMaterial
+                color={CITY_THEME.accents.coralAmber}
+                emissive={CITY_THEME.accents.coralAmber}
+                emissiveIntensity={1.15}
+              />
+            </mesh>
+            {/* Angled Interactive Screen */}
+            <group position={[0, 1.68, -0.25]} rotation={[-0.35, 0, 0]}>
+              <mesh castShadow>
+                <boxGeometry args={[2.0, 1.28, 0.14]} />
+                <meshStandardMaterial color="#0b1436" metalness={0.7} />
+              </mesh>
+              {tex && (
+                <mesh position={[0, 0, 0.08]}>
+                  <planeGeometry args={[1.86, 1.14]} />
+                  <meshBasicMaterial map={tex} />
+                </mesh>
+              )}
+            </group>
+          </group>
+        );
+      })}
+
+      {/* Glowing Billboard Pylons flanking the Plaza Promenade */}
+      {pylonBillboards.map((p, idx) => (
+        <group
+          key={`pylon-${idx}`}
+          position={p.pos}
+          rotation={[0, p.rotY, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectStop(p.stopId);
+          }}
+        >
+          <mesh position={[0, 5.5, 0]} castShadow>
+            <cylinderGeometry args={[0.32, 0.42, 11.0, 10]} />
+            <meshStandardMaterial color="#142152" metalness={0.7} />
+          </mesh>
+          <mesh position={[0, 11.5, 0]} castShadow>
+            <boxGeometry args={[5.8, 5.8, 0.45]} />
+            <meshStandardMaterial
+              color={p.frame}
+              emissive={p.frame}
+              emissiveIntensity={0.45}
+              metalness={0.6}
+            />
+          </mesh>
+          <mesh position={[0, 11.5, 0.26]}>
+            <planeGeometry args={[5.3, 5.3]} />
+            <meshBasicMaterial map={p.tex} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Low Plaza Welcome Placard beside Sudhanva */}
+      <group position={[-6.8, 0.15, 60]} rotation={[0, 0.48, 0]}>
         <mesh position={[0, 1.0, 0]} castShadow>
           <boxGeometry args={[0.25, 2.0, 0.25]} />
-          <meshStandardMaterial color="#1e293b" metalness={0.7} />
+          <meshStandardMaterial color="#142152" metalness={0.7} />
         </mesh>
         <mesh position={[0, 2.15, 0]} castShadow>
-          <boxGeometry args={[3.4, 0.9, 0.16]} />
-          <meshStandardMaterial color="#0f172a" metalness={0.7} />
+          <boxGeometry args={[3.6, 0.95, 0.16]} />
+          <meshStandardMaterial color="#0b1436" metalness={0.7} />
         </mesh>
         <mesh position={[0, 2.15, 0.09]}>
-          <planeGeometry args={[3.2, 0.8]} />
+          <planeGeometry args={[3.4, 0.85]} />
           <meshBasicMaterial map={signTex} />
         </mesh>
       </group>

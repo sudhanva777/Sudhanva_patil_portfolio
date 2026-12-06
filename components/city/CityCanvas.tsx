@@ -96,7 +96,7 @@ export function CityCanvas({ onReady }: { onReady: () => void }) {
       <Canvas
         shadows
         dpr={[1, 1.75]}
-        camera={{ fov: 48, near: 0.2, far: 320, position: [1.1, 3.35, 41.8] }}
+        camera={{ fov: 48, near: 0.2, far: 420, position: [-68, 62, 86] }}
         gl={{
           antialias: true,
           powerPreference: "high-performance",

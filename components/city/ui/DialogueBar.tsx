@@ -17,6 +17,7 @@ export function DialogueBar() {
 
   const stop = JOURNEY_STOPS[currentStopIndex];
   const isVisible =
+    phase !== "intro" &&
     phase !== "welcome" &&
     mode === "guided" &&
     Boolean(stop);
