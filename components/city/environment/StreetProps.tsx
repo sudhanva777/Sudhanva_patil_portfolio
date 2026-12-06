@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useRef, useEffect } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { BUS_STOPS } from "@/lib/cityData";
 import { CITY_THEME } from "@/lib/cityTheme";
-import { getBannerFlagTexture } from "@/lib/proceduralTextures";
+import { getBannerFlagTexture, getSignageTexture } from "@/lib/proceduralTextures";
 
 export function StreetProps() {
   const trunkRef = useRef<THREE.InstancedMesh>(null);
@@ -14,8 +15,16 @@ export function StreetProps() {
   const lanternCapRef = useRef<THREE.InstancedMesh>(null);
   const lanternGlowRef = useRef<THREE.InstancedMesh>(null);
   const benchRef = useRef<THREE.InstancedMesh>(null);
+  const planterRef = useRef<THREE.InstancedMesh>(null);
+  const hedgeRef = useRef<THREE.InstancedMesh>(null);
+  const scooterRef = useRef<THREE.InstancedMesh>(null);
+  const firefliesRef = useRef<THREE.Points>(null);
 
   const bannerTex = useMemo(() => getBannerFlagTexture(CITY_THEME.accents.cyan), []);
+  const mapTotemTex = useMemo(
+    () => getSignageTexture("CITY MAP", "Explore 8 Districts", CITY_THEME.accents.cyan),
+    []
+  );
 
   // Spacious park trees & avenue foliage well clear of roads and doorways
   const trees = useMemo(() => {
@@ -89,6 +98,47 @@ export function StreetProps() {
     []
   );
 
+  const hedges = useMemo<[number, number, number][]>(
+    () => [
+      [-15.5, 0.15, 60],
+      [15.5, 0.15, 60],
+      [-15.5, 0.15, 48],
+      [15.5, 0.15, 48],
+      [-15.5, 0.15, 36],
+      [15.5, 0.15, 36],
+      [-10.2, 0.15, 10],
+      [10.2, 0.15, 10],
+      [-10.2, 0.15, -16],
+      [10.2, 0.15, -16],
+      [-10.2, 0.15, -40],
+      [10.2, 0.15, -40],
+      [-10.2, 0.15, -66],
+      [10.2, 0.15, -66],
+    ],
+    []
+  );
+
+  const scooterDocks = useMemo<[number, number, number][]>(
+    () => [
+      [-10.8, 0.15, 58],
+      [10.8, 0.15, 58],
+      [-51.0, 0.15, -15],
+      [51.0, 0.15, -65],
+    ],
+    []
+  );
+
+  const fireflyPositions = useMemo(() => {
+    const count = 160;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      arr[i * 3] = -55 + ((i * 29) % 110);
+      arr[i * 3 + 1] = 1.2 + ((i * 17) % 70) / 10;
+      arr[i * 3 + 2] = -95 + ((i * 41) % 165);
+    }
+    return arr;
+  }, []);
+
   useEffect(() => {
     const dummy = new THREE.Object3D();
 
@@ -146,7 +196,40 @@ export function StreetProps() {
       });
       benchRef.current.instanceMatrix.needsUpdate = true;
     }
-  }, [trees, lamps, benches]);
+
+    if (planterRef.current && hedgeRef.current) {
+      hedges.forEach(([x, y, z], i) => {
+        dummy.position.set(x, y + 0.25, z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        planterRef.current!.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(x, y + 0.65, z);
+        dummy.updateMatrix();
+        hedgeRef.current!.setMatrixAt(i, dummy.matrix);
+      });
+      planterRef.current.instanceMatrix.needsUpdate = true;
+      hedgeRef.current.instanceMatrix.needsUpdate = true;
+    }
+
+    if (scooterRef.current) {
+      scooterDocks.forEach(([x, y, z], i) => {
+        dummy.position.set(x, y + 0.42, z);
+        dummy.rotation.set(0, Math.PI / 2, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        scooterRef.current!.setMatrixAt(i, dummy.matrix);
+      });
+      scooterRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [trees, lamps, benches, hedges, scooterDocks]);
+
+  useFrame(({ clock }) => {
+    if (firefliesRef.current) {
+      firefliesRef.current.position.y = Math.sin(clock.getElapsedTime() * 0.9) * 0.45;
+    }
+  });
 
   return (
     <group>
@@ -270,6 +353,64 @@ export function StreetProps() {
           </mesh>
         </group>
       ))}
+
+      {/* Avenue Planter Hedgerows */}
+      <instancedMesh ref={planterRef} args={[undefined, undefined, hedges.length]}>
+        <boxGeometry args={[1.4, 0.5, 2.8]} />
+        <meshStandardMaterial color="#18275c" roughness={0.55} />
+      </instancedMesh>
+      <instancedMesh ref={hedgeRef} args={[undefined, undefined, hedges.length]}>
+        <boxGeometry args={[1.15, 0.55, 2.5]} />
+        <meshStandardMaterial color="#14b8a6" roughness={0.7} />
+      </instancedMesh>
+
+      {/* City E-Scooter / Micromobility Docks */}
+      <instancedMesh ref={scooterRef} args={[undefined, undefined, scooterDocks.length]}>
+        <boxGeometry args={[2.2, 0.85, 0.65]} />
+        <meshStandardMaterial
+          color="#162861"
+          emissive={CITY_THEME.accents.cyan}
+          emissiveIntensity={0.45}
+        />
+      </instancedMesh>
+
+      {/* City Wayfinding Map Totems at Primary Crosswalks */}
+      {[
+        [-10.4, 0.15, 29],
+        [10.4, 0.15, 29],
+        [-10.4, 0.15, -21],
+        [10.4, 0.15, -21],
+      ].map(([tx, ty, tz], idx) => (
+        <group key={`totem-${idx}`} position={[tx, ty, tz]}>
+          <mesh position={[0, 1.5, 0]} castShadow>
+            <boxGeometry args={[1.4, 3.0, 0.35]} />
+            <meshStandardMaterial color="#0b1436" metalness={0.7} />
+          </mesh>
+          <mesh position={[0, 1.9, 0.19]}>
+            <planeGeometry args={[1.25, 0.7]} />
+            <meshBasicMaterial map={mapTotemTex} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Ambient Floating Park Light Motes / Fireflies */}
+      <points ref={firefliesRef}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={fireflyPositions.length / 3}
+            array={fireflyPositions}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          color="#bae6fd"
+          size={0.35}
+          sizeAttenuation
+          transparent
+          opacity={0.7}
+        />
+      </points>
     </group>
   );
 }

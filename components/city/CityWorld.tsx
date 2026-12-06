@@ -5,7 +5,9 @@ import { CITY_THEME } from "@/lib/cityTheme";
 import { useJourneyStore } from "@/hooks/useJourneyStore";
 import type { JourneyStopId } from "@/lib/cityData";
 import { SkyDome } from "./environment/SkyDome";
+import { WorldLandscape } from "./environment/WorldLandscape";
 import { RoadNetwork } from "./environment/RoadNetwork";
+import { CityParks } from "./environment/CityParks";
 import { StreetProps } from "./environment/StreetProps";
 import { TrafficSystem } from "./environment/TrafficSystem";
 import { AerialTraffic } from "./environment/AerialTraffic";
@@ -45,7 +47,7 @@ export function CityWorld() {
   return (
     <>
       {/* Luminous Cobalt-Azure Atmospheric Fog matching Reference */}
-      <fog attach="fog" args={[CITY_THEME.sky.fog, 95, 310]} />
+      <fog attach="fog" args={[CITY_THEME.sky.fog, 115, 360]} />
 
       {/* Balanced Twilight Lighting */}
       <hemisphereLight
@@ -82,7 +84,9 @@ export function CityWorld() {
       <pointLight position={[0, 8, -122]} intensity={20} distance={34} color={CITY_THEME.accents.rosePink} />
 
       <SkyDome />
+      <WorldLandscape />
       <RoadNetwork />
+      <CityParks />
       <StreetProps />
       <TrafficSystem />
       <AerialTraffic />

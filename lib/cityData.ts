@@ -320,6 +320,7 @@ export const JOURNEY_STOPS: JourneyStop[] = [
     districtLabel: "Topology & Protocol Hub",
     districtCategory: "network-engineering",
     pathPoints: [
+      [10, 0.15, 56],
       [10, 0.15, 29],
       [-65.5, 0.15, 29],
       [-65.5, 0.15, 2],

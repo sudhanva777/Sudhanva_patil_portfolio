@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
+import { CITY_THEME } from "@/lib/cityTheme";
 import { characterPose } from "@/hooks/useJourneyStore";
 import {
   getCharacterFaceTexture,
@@ -16,10 +17,13 @@ export function SudhanvaCharacter() {
   const bodyRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
   const leftArmRef = useRef<THREE.Group>(null);
+  const leftForearmRef = useRef<THREE.Group>(null);
   const rightArmRef = useRef<THREE.Group>(null);
   const rightForearmRef = useRef<THREE.Group>(null);
   const leftLegRef = useRef<THREE.Group>(null);
+  const leftKneeRef = useRef<THREE.Group>(null);
   const rightLegRef = useRef<THREE.Group>(null);
+  const rightKneeRef = useRef<THREE.Group>(null);
 
   const faceTex = useMemo(() => getCharacterFaceTexture(), []);
   const hoodieFrontTex = useMemo(() => getHoodieFrontTexture(), []);
@@ -28,7 +32,7 @@ export function SudhanvaCharacter() {
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const dt = Math.min(delta, 0.05);
-    const blend = 1 - Math.exp(-10 * dt);
+    const blend = 1 - Math.exp(-11 * dt);
 
     if (rootRef.current) {
       rootRef.current.position.set(
@@ -47,348 +51,441 @@ export function SudhanvaCharacter() {
     let headPitch = 0;
     let headYaw = 0;
     let lArmX = 0;
-    let lArmZ = 0.08;
+    let lArmZ = 0.09;
+    let lForearmX = -0.12;
     let rArmX = 0;
-    let rArmZ = -0.08;
+    let rArmZ = -0.09;
+    let rForearmX = -0.12;
     let rForearmZ = 0;
     let lLegX = 0;
+    let lKneeX = 0;
     let rLegX = 0;
+    let rKneeX = 0;
 
     if (anim === "walk" || anim === "turn") {
-      const freq = 9.5;
-      const swing = Math.sin(t * freq) * 0.65 * Math.max(0.45, speedFactor);
-      const bob = Math.abs(Math.sin(t * freq)) * 0.075;
+      const freq = 9.2;
+      const phase = t * freq;
+      const swing = Math.sin(phase) * 0.58 * Math.max(0.45, speedFactor);
+      const bob = Math.abs(Math.sin(phase)) * 0.065;
       bodyY = bob;
-      bodyPitch = 0.08;
+      bodyPitch = 0.065;
+
       lLegX = swing;
       rLegX = -swing;
-      lArmX = -swing * 0.82;
-      rArmX = swing * 0.82;
-      headYaw = anim === "turn" ? Math.sin(t * 4) * 0.16 : 0;
+      // Natural smooth R15 knee bend on back-swing / lift
+      lKneeX = Math.max(0, -Math.sin(phase - 0.35)) * 0.55;
+      rKneeX = Math.max(0, Math.sin(phase - 0.35)) * 0.55;
+
+      lArmX = -swing * 0.78;
+      rArmX = swing * 0.78;
+      lForearmX = -0.28 - Math.max(0, -lArmX) * 0.35;
+      rForearmX = -0.28 - Math.max(0, -rArmX) * 0.35;
+
+      headYaw = anim === "turn" ? Math.sin(t * 4) * 0.14 : 0;
     } else if (anim === "wave") {
       bodyY = Math.sin(t * 2.2) * 0.025;
-      headYaw = Math.sin(t * 1.1) * 0.18;
-      headPitch = -0.05;
-      rArmX = -0.25;
-      rArmZ = -2.28 + Math.sin(t * 6.5) * 0.24;
-      rForearmZ = -0.3 + Math.sin(t * 6.5) * 0.34;
-      lArmZ = 0.14 + Math.sin(t * 2.2) * 0.05;
+      headYaw = Math.sin(t * 1.1) * 0.16;
+      headPitch = -0.04;
+      rArmX = -0.22;
+      rArmZ = -2.25 + Math.sin(t * 6.2) * 0.22;
+      rForearmX = -0.28;
+      rForearmZ = -0.26 + Math.sin(t * 6.2) * 0.32;
+      lArmZ = 0.13 + Math.sin(t * 2.2) * 0.04;
+      lForearmX = -0.18;
     } else if (anim === "interact") {
       bodyY = Math.sin(t * 2.4) * 0.022;
-      headYaw = Math.sin(t * 1.5) * 0.15;
-      headPitch = -0.06;
-      rArmX = -0.95 + Math.sin(t * 3.2) * 0.16;
-      rArmZ = -0.3;
-      lArmX = -0.32 + Math.cos(t * 2.6) * 0.1;
-      lArmZ = 0.16;
+      headYaw = Math.sin(t * 1.5) * 0.14;
+      headPitch = -0.05;
+      rArmX = -0.9 + Math.sin(t * 3.0) * 0.14;
+      rArmZ = -0.26;
+      rForearmX = -0.35;
+      lArmX = -0.28 + Math.cos(t * 2.4) * 0.08;
+      lArmZ = 0.14;
+      lForearmX = -0.22;
     } else {
       bodyY = Math.sin(t * 2.1) * 0.02;
-      headYaw = Math.sin(t * 0.85) * 0.16;
-      lArmX = Math.sin(t * 2.1) * 0.04;
-      rArmX = -Math.sin(t * 2.1) * 0.04;
+      headYaw = Math.sin(t * 0.85) * 0.14;
+      lArmX = Math.sin(t * 2.1) * 0.035;
+      rArmX = -Math.sin(t * 2.1) * 0.035;
+      lForearmX = -0.14;
+      rForearmX = -0.14;
     }
 
     if (bodyRef.current) {
-      bodyRef.current.position.y = THREE.MathUtils.lerp(
-        bodyRef.current.position.y,
-        bodyY,
-        blend
-      );
-      bodyRef.current.rotation.x = THREE.MathUtils.lerp(
-        bodyRef.current.rotation.x,
-        bodyPitch,
-        blend
-      );
+      bodyRef.current.position.y = THREE.MathUtils.lerp(bodyRef.current.position.y, bodyY, blend);
+      bodyRef.current.rotation.x = THREE.MathUtils.lerp(bodyRef.current.rotation.x, bodyPitch, blend);
     }
     if (headRef.current) {
-      headRef.current.rotation.x = THREE.MathUtils.lerp(
-        headRef.current.rotation.x,
-        headPitch,
-        blend
-      );
-      headRef.current.rotation.y = THREE.MathUtils.lerp(
-        headRef.current.rotation.y,
-        headYaw,
-        blend
-      );
+      headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, headPitch, blend);
+      headRef.current.rotation.y = THREE.MathUtils.lerp(headRef.current.rotation.y, headYaw, blend);
     }
     if (leftArmRef.current) {
-      leftArmRef.current.rotation.x = THREE.MathUtils.lerp(
-        leftArmRef.current.rotation.x,
-        lArmX,
-        blend
-      );
-      leftArmRef.current.rotation.z = THREE.MathUtils.lerp(
-        leftArmRef.current.rotation.z,
-        lArmZ,
-        blend
-      );
+      leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, lArmX, blend);
+      leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, lArmZ, blend);
+    }
+    if (leftForearmRef.current) {
+      leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(leftForearmRef.current.rotation.x, lForearmX, blend);
     }
     if (rightArmRef.current) {
-      rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
-        rightArmRef.current.rotation.x,
-        rArmX,
-        blend
-      );
-      rightArmRef.current.rotation.z = THREE.MathUtils.lerp(
-        rightArmRef.current.rotation.z,
-        rArmZ,
-        blend
-      );
+      rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, rArmX, blend);
+      rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, rArmZ, blend);
     }
     if (rightForearmRef.current) {
-      rightForearmRef.current.rotation.z = THREE.MathUtils.lerp(
-        rightForearmRef.current.rotation.z,
-        rForearmZ,
-        blend
-      );
+      rightForearmRef.current.rotation.x = THREE.MathUtils.lerp(rightForearmRef.current.rotation.x, rForearmX, blend);
+      rightForearmRef.current.rotation.z = THREE.MathUtils.lerp(rightForearmRef.current.rotation.z, rForearmZ, blend);
     }
     if (leftLegRef.current) {
-      leftLegRef.current.rotation.x = THREE.MathUtils.lerp(
-        leftLegRef.current.rotation.x,
-        lLegX,
-        blend
-      );
+      leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, lLegX, blend);
+    }
+    if (leftKneeRef.current) {
+      leftKneeRef.current.rotation.x = THREE.MathUtils.lerp(leftKneeRef.current.rotation.x, lKneeX, blend);
     }
     if (rightLegRef.current) {
-      rightLegRef.current.rotation.x = THREE.MathUtils.lerp(
-        rightLegRef.current.rotation.x,
-        rLegX,
-        blend
-      );
+      rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, rLegX, blend);
+    }
+    if (rightKneeRef.current) {
+      rightKneeRef.current.rotation.x = THREE.MathUtils.lerp(rightKneeRef.current.rotation.x, rKneeX, blend);
     }
   });
 
   return (
     <group ref={rootRef} position={[0, 0.15, 62]} rotation={[0, Math.PI - 0.18, 0]}>
-      {/* Ground contact shadow disc */}
+      {/* Soft Ground Contact Shadow */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.7, 20]} />
-        <meshBasicMaterial color="#020617" transparent opacity={0.48} />
+        <circleGeometry args={[0.72, 24]} />
+        <meshBasicMaterial color="#040b24" transparent opacity={0.48} />
       </mesh>
 
       <group ref={bodyRef}>
-        {/* Torso (Chunky Roblox R6-inspired modern dark hoodie) */}
+        {/* Smooth Tapered Waist / Pelvis */}
         <RoundedBox
-          args={[1.04, 1.08, 0.56]}
-          radius={0.07}
-          smoothness={3}
-          position={[0, 1.42, 0]}
+          args={[0.9, 0.28, 0.48]}
+          radius={0.1}
+          smoothness={4}
+          position={[0, 0.94, 0]}
           castShadow
         >
-          <meshStandardMaterial color="#141b2d" roughness={0.58} metalness={0.14} />
+          <meshStandardMaterial color="#0f172a" roughness={0.62} />
+        </RoundedBox>
+
+        {/* Smooth Beveled Hoodie Upper Torso */}
+        <RoundedBox
+          args={[1.02, 0.98, 0.56]}
+          radius={0.14}
+          smoothness={5}
+          position={[0, 1.44, 0]}
+          castShadow
+        >
+          <meshStandardMaterial color="#141b33" roughness={0.54} metalness={0.15} />
         </RoundedBox>
 
         {/* Hoodie Front Emblem Plate */}
-        <mesh position={[0, 1.42, 0.285]}>
-          <planeGeometry args={[0.96, 1.0]} />
+        <mesh position={[0, 1.44, 0.286]}>
+          <planeGeometry args={[0.82, 0.84]} />
           <meshStandardMaterial
             map={hoodieFrontTex}
-            emissive="#0284c7"
-            emissiveIntensity={0.18}
-            roughness={0.52}
-          />
-        </mesh>
-
-        {/* Hoodie Back S-Hexagon Emblem Plate (clearly visible in third-person follow!) */}
-        <mesh position={[0, 1.42, -0.285]} rotation={[0, Math.PI, 0]}>
-          <planeGeometry args={[0.96, 1.0]} />
-          <meshStandardMaterial
-            map={hoodieBackTex}
-            emissive="#0284c7"
-            emissiveIntensity={0.28}
+            emissive={CITY_THEME.accents.cyan}
+            emissiveIntensity={0.2}
             roughness={0.5}
           />
         </mesh>
 
-        {/* Sculpted Resting Hoodie Collar Fold behind neck */}
-        <RoundedBox
-          args={[0.76, 0.26, 0.42]}
-          radius={0.08}
-          smoothness={2}
-          position={[0, 1.94, -0.14]}
-          rotation={[0.25, 0, 0]}
-          castShadow
-        >
-          <meshStandardMaterial color="#1a243d" roughness={0.62} />
-        </RoundedBox>
-
-        {/* Neck */}
-        <mesh position={[0, 1.98, 0.02]} castShadow>
-          <cylinderGeometry args={[0.18, 0.2, 0.16, 12]} />
-          <meshStandardMaterial color="#df9e74" roughness={0.65} />
+        {/* Hoodie Back S-Hexagon Emblem Plate */}
+        <mesh position={[0, 1.44, -0.286]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[0.82, 0.84]} />
+          <meshStandardMaterial
+            map={hoodieBackTex}
+            emissive={CITY_THEME.accents.cyan}
+            emissiveIntensity={0.3}
+            roughness={0.48}
+          />
         </mesh>
 
-        {/* Head Assembly */}
-        <group ref={headRef} position={[0, 2.4, 0]}>
-          <RoundedBox args={[0.84, 0.82, 0.84]} radius={0.14} smoothness={4} castShadow>
-            <meshStandardMaterial color="#df9e74" roughness={0.62} />
+        {/* Smooth Curved Hoodie Collar & Resting Hood Fold */}
+        <mesh position={[0, 1.94, 0.01]} rotation={[Math.PI / 2 + 0.18, 0, 0]} castShadow>
+          <torusGeometry args={[0.25, 0.09, 10, 20]} />
+          <meshStandardMaterial color="#1b2647" roughness={0.58} />
+        </mesh>
+        <RoundedBox
+          args={[0.72, 0.22, 0.38]}
+          radius={0.1}
+          smoothness={4}
+          position={[0, 1.93, -0.15]}
+          rotation={[0.26, 0, 0]}
+          castShadow
+        >
+          <meshStandardMaterial color="#1b2647" roughness={0.6} />
+        </RoundedBox>
+
+        {/* Smooth Neck */}
+        <mesh position={[0, 1.99, 0.02]} castShadow>
+          <cylinderGeometry args={[0.17, 0.19, 0.18, 16]} />
+          <meshStandardMaterial color="#df9e74" roughness={0.6} />
+        </mesh>
+
+        {/* Smooth Beveled Stylized Roblox Head */}
+        <group ref={headRef} position={[0, 2.41, 0]}>
+          <RoundedBox args={[0.84, 0.84, 0.84]} radius={0.22} smoothness={6} castShadow>
+            <meshStandardMaterial color="#df9e74" roughness={0.58} />
           </RoundedBox>
 
-          {/* Expressive Roblox Face Plane */}
-          <mesh position={[0, 0, 0.425]}>
-            <planeGeometry args={[0.72, 0.72]} />
-            <meshStandardMaterial map={faceTex} roughness={0.55} />
+          {/* Expressive Roblox Face */}
+          <mesh position={[0, 0, 0.424]}>
+            <planeGeometry args={[0.64, 0.64]} />
+            <meshStandardMaterial map={faceTex} roughness={0.52} />
           </mesh>
 
-          {/* Distinctive Spiky Tousled Black Roblox Hair */}
+          {/* Sculpted Smooth Layered Hair (using RoundedBox & Capsules) */}
           <RoundedBox
-            args={[0.9, 0.26, 0.9]}
-            radius={0.07}
-            smoothness={3}
-            position={[0, 0.34, -0.02]}
+            args={[0.9, 0.3, 0.88]}
+            radius={0.14}
+            smoothness={5}
+            position={[0, 0.33, -0.02]}
             castShadow
           >
-            <meshStandardMaterial color="#141418" roughness={0.75} />
+            <meshStandardMaterial color="#14141c" roughness={0.65} />
           </RoundedBox>
-          {/* Back & side hair shell */}
-          <mesh position={[0, 0.06, -0.39]} castShadow>
-            <boxGeometry args={[0.86, 0.62, 0.14]} />
-            <meshStandardMaterial color="#141418" roughness={0.75} />
-          </mesh>
-          <mesh position={[-0.41, 0.14, -0.05]} castShadow>
-            <boxGeometry args={[0.1, 0.44, 0.72]} />
-            <meshStandardMaterial color="#141418" roughness={0.75} />
-          </mesh>
-          <mesh position={[0.41, 0.14, -0.05]} castShadow>
-            <boxGeometry args={[0.1, 0.44, 0.72]} />
-            <meshStandardMaterial color="#141418" roughness={0.75} />
-          </mesh>
-          {/* Stylized spiky crown tufts */}
+          {/* Smooth rounded back & side hair fade */}
+          <RoundedBox
+            args={[0.86, 0.56, 0.24]}
+            radius={0.1}
+            smoothness={4}
+            position={[0, 0.08, -0.34]}
+            castShadow
+          >
+            <meshStandardMaterial color="#14141c" roughness={0.65} />
+          </RoundedBox>
+          <RoundedBox
+            args={[0.14, 0.42, 0.68]}
+            radius={0.06}
+            smoothness={4}
+            position={[-0.39, 0.14, -0.04]}
+            castShadow
+          >
+            <meshStandardMaterial color="#14141c" roughness={0.65} />
+          </RoundedBox>
+          <RoundedBox
+            args={[0.14, 0.42, 0.68]}
+            radius={0.06}
+            smoothness={4}
+            position={[0.39, 0.14, -0.04]}
+            castShadow
+          >
+            <meshStandardMaterial color="#14141c" roughness={0.65} />
+          </RoundedBox>
+
+          {/* Smooth Swept Capsule Hair Locks & Crown Volume */}
           {[
-            { pos: [-0.24, 0.5, 0.18] as [number, number, number], rot: [0.3, 0.2, 0.35] as [number, number, number], size: [0.24, 0.22, 0.28] as [number, number, number] },
-            { pos: [0.02, 0.54, 0.16] as [number, number, number], rot: [0.35, -0.1, 0.08] as [number, number, number], size: [0.28, 0.26, 0.32] as [number, number, number] },
-            { pos: [0.26, 0.49, 0.14] as [number, number, number], rot: [0.28, -0.25, -0.32] as [number, number, number], size: [0.24, 0.22, 0.28] as [number, number, number] },
-            { pos: [-0.12, 0.52, -0.16] as [number, number, number], rot: [-0.3, 0.15, 0.25] as [number, number, number], size: [0.3, 0.24, 0.3] as [number, number, number] },
-            { pos: [0.16, 0.52, -0.18] as [number, number, number], rot: [-0.32, -0.15, -0.22] as [number, number, number], size: [0.28, 0.24, 0.3] as [number, number, number] },
-          ].map((tuft, idx) => (
-            <mesh
-              key={`tuft-${idx}`}
-              position={tuft.pos}
-              rotation={tuft.rot}
-              castShadow
-            >
-              <boxGeometry args={tuft.size} />
-              <meshStandardMaterial color="#141418" roughness={0.75} />
+            { pos: [-0.22, 0.46, 0.16] as [number, number, number], rot: [0.35, 0.2, 0.32] as [number, number, number] },
+            { pos: [0.02, 0.49, 0.18] as [number, number, number], rot: [0.42, -0.08, 0.1] as [number, number, number] },
+            { pos: [0.24, 0.45, 0.14] as [number, number, number], rot: [0.32, -0.25, -0.3] as [number, number, number] },
+            { pos: [-0.14, 0.48, -0.14] as [number, number, number], rot: [-0.35, 0.15, 0.22] as [number, number, number] },
+            { pos: [0.16, 0.48, -0.16] as [number, number, number], rot: [-0.35, -0.15, -0.22] as [number, number, number] },
+          ].map((lock, idx) => (
+            <mesh key={`lock-${idx}`} position={lock.pos} rotation={lock.rot} castShadow>
+              <capsuleGeometry args={[0.12, 0.2, 6, 12]} />
+              <meshStandardMaterial color="#14141c" roughness={0.65} />
             </mesh>
           ))}
         </group>
 
-        {/* Left Arm */}
-        <group ref={leftArmRef} position={[-0.72, 1.88, 0]}>
-          <RoundedBox
-            args={[0.38, 0.72, 0.4]}
-            radius={0.07}
-            smoothness={2}
-            position={[0, -0.32, 0]}
-            castShadow
-          >
-            <meshStandardMaterial color="#141b2d" roughness={0.58} />
-          </RoundedBox>
-          <RoundedBox
-            args={[0.32, 0.28, 0.34]}
-            radius={0.05}
-            smoothness={2}
-            position={[0, -0.78, 0]}
-            castShadow
-          >
-            <meshStandardMaterial color="#df9e74" roughness={0.65} />
-          </RoundedBox>
-          {/* Glowing Cyan Wristband */}
-          <mesh position={[0, -0.64, 0]}>
-            <boxGeometry args={[0.37, 0.09, 0.37]} />
-            <meshStandardMaterial
-              color="#38bdf8"
-              emissive="#38bdf8"
-              emissiveIntensity={1.4}
-            />
+        {/* Left R15 Smooth Arm (Shoulder Sphere + Upper + Elbow + Forearm + Hand) */}
+        <group ref={leftArmRef} position={[-0.68, 1.84, 0]}>
+          <mesh castShadow>
+            <sphereGeometry args={[0.17, 14, 14]} />
+            <meshStandardMaterial color="#141b33" roughness={0.54} />
           </mesh>
-        </group>
-
-        {/* Right Arm */}
-        <group ref={rightArmRef} position={[0.72, 1.88, 0]}>
           <RoundedBox
-            args={[0.38, 0.46, 0.4]}
-            radius={0.07}
-            smoothness={2}
-            position={[0, -0.19, 0]}
+            args={[0.34, 0.42, 0.36]}
+            radius={0.1}
+            smoothness={4}
+            position={[0, -0.2, 0]}
             castShadow
           >
-            <meshStandardMaterial color="#141b2d" roughness={0.58} />
+            <meshStandardMaterial color="#141b33" roughness={0.54} />
           </RoundedBox>
-          <group ref={rightForearmRef} position={[0, -0.42, 0]}>
+          <group ref={leftForearmRef} position={[0, -0.4, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.15, 12, 12]} />
+              <meshStandardMaterial color="#141b33" roughness={0.54} />
+            </mesh>
             <RoundedBox
-              args={[0.36, 0.3, 0.38]}
-              radius={0.05}
-              smoothness={2}
-              position={[0, -0.13, 0]}
+              args={[0.32, 0.32, 0.34]}
+              radius={0.09}
+              smoothness={4}
+              position={[0, -0.16, 0]}
               castShadow
             >
-              <meshStandardMaterial color="#141b2d" roughness={0.58} />
+              <meshStandardMaterial color="#141b33" roughness={0.54} />
             </RoundedBox>
+            {/* Glowing Cyan Smart Wristband */}
+            <mesh position={[0, -0.3, 0]}>
+              <cylinderGeometry args={[0.16, 0.16, 0.08, 16]} />
+              <meshStandardMaterial
+                color={CITY_THEME.accents.cyan}
+                emissive={CITY_THEME.accents.cyan}
+                emissiveIntensity={1.5}
+              />
+            </mesh>
+            {/* Smooth Rounded Hand */}
             <RoundedBox
-              args={[0.32, 0.28, 0.34]}
-              radius={0.05}
-              smoothness={2}
-              position={[0, -0.36, 0]}
+              args={[0.28, 0.24, 0.28]}
+              radius={0.09}
+              smoothness={4}
+              position={[0, -0.42, 0]}
               castShadow
             >
-              <meshStandardMaterial color="#df9e74" roughness={0.65} />
+              <meshStandardMaterial color="#df9e74" roughness={0.6} />
             </RoundedBox>
           </group>
         </group>
 
-        {/* Left Leg */}
-        <group ref={leftLegRef} position={[-0.26, 0.88, 0]}>
-          <RoundedBox
-            args={[0.44, 0.68, 0.48]}
-            radius={0.06}
-            smoothness={2}
-            position={[0, -0.34, 0]}
-            castShadow
-          >
-            <meshStandardMaterial color="#0f172a" roughness={0.72} />
-          </RoundedBox>
-          {/* Chunky Roblox Sneaker + White Sole */}
-          <RoundedBox
-            args={[0.46, 0.2, 0.56]}
-            radius={0.05}
-            smoothness={2}
-            position={[0, -0.76, 0.04]}
-            castShadow
-          >
-            <meshStandardMaterial color="#1e293b" roughness={0.45} />
-          </RoundedBox>
-          <mesh position={[0, -0.84, 0.04]}>
-            <boxGeometry args={[0.47, 0.08, 0.57]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.4} />
+        {/* Right R15 Smooth Arm */}
+        <group ref={rightArmRef} position={[0.68, 1.84, 0]}>
+          <mesh castShadow>
+            <sphereGeometry args={[0.17, 14, 14]} />
+            <meshStandardMaterial color="#141b33" roughness={0.54} />
           </mesh>
+          <RoundedBox
+            args={[0.34, 0.42, 0.36]}
+            radius={0.1}
+            smoothness={4}
+            position={[0, -0.2, 0]}
+            castShadow
+          >
+            <meshStandardMaterial color="#141b33" roughness={0.54} />
+          </RoundedBox>
+          <group ref={rightForearmRef} position={[0, -0.4, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.15, 12, 12]} />
+              <meshStandardMaterial color="#141b33" roughness={0.54} />
+            </mesh>
+            <RoundedBox
+              args={[0.32, 0.32, 0.34]}
+              radius={0.09}
+              smoothness={4}
+              position={[0, -0.16, 0]}
+              castShadow
+            >
+              <meshStandardMaterial color="#141b33" roughness={0.54} />
+            </RoundedBox>
+            <RoundedBox
+              args={[0.28, 0.24, 0.28]}
+              radius={0.09}
+              smoothness={4}
+              position={[0, -0.42, 0]}
+              castShadow
+            >
+              <meshStandardMaterial color="#df9e74" roughness={0.6} />
+            </RoundedBox>
+          </group>
         </group>
 
-        {/* Right Leg */}
-        <group ref={rightLegRef} position={[0.26, 0.88, 0]}>
+        {/* Left R15 Smooth Leg (Hip + Thigh + Knee + Shin + Sculpted Sneaker) */}
+        <group ref={leftLegRef} position={[-0.24, 0.88, 0]}>
           <RoundedBox
-            args={[0.44, 0.68, 0.48]}
-            radius={0.06}
-            smoothness={2}
-            position={[0, -0.34, 0]}
+            args={[0.4, 0.44, 0.44]}
+            radius={0.11}
+            smoothness={4}
+            position={[0, -0.2, 0]}
             castShadow
           >
-            <meshStandardMaterial color="#0f172a" roughness={0.72} />
+            <meshStandardMaterial color="#0f172a" roughness={0.66} />
           </RoundedBox>
+          <group ref={leftKneeRef} position={[0, -0.42, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.18, 12, 12]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.66} />
+            </mesh>
+            <RoundedBox
+              args={[0.38, 0.32, 0.42]}
+              radius={0.1}
+              smoothness={4}
+              position={[0, -0.16, 0]}
+              castShadow
+            >
+              <meshStandardMaterial color="#0f172a" roughness={0.66} />
+            </RoundedBox>
+            {/* Sculpted Two-Tone Sneaker */}
+            <RoundedBox
+              args={[0.42, 0.18, 0.54]}
+              radius={0.07}
+              smoothness={4}
+              position={[0, -0.34, 0.05]}
+              castShadow
+            >
+              <meshStandardMaterial color="#1e293b" roughness={0.42} />
+            </RoundedBox>
+            <RoundedBox
+              args={[0.43, 0.08, 0.55]}
+              radius={0.03}
+              smoothness={3}
+              position={[0, -0.42, 0.05]}
+            >
+              <meshStandardMaterial color="#f8fafc" roughness={0.35} />
+            </RoundedBox>
+            <mesh position={[0, -0.35, -0.22]}>
+              <boxGeometry args={[0.32, 0.06, 0.04]} />
+              <meshStandardMaterial
+                color={CITY_THEME.accents.rosePink}
+                emissive={CITY_THEME.accents.rosePink}
+                emissiveIntensity={1.1}
+              />
+            </mesh>
+          </group>
+        </group>
+
+        {/* Right R15 Smooth Leg */}
+        <group ref={rightLegRef} position={[0.24, 0.88, 0]}>
           <RoundedBox
-            args={[0.46, 0.2, 0.56]}
-            radius={0.05}
-            smoothness={2}
-            position={[0, -0.76, 0.04]}
+            args={[0.4, 0.44, 0.44]}
+            radius={0.11}
+            smoothness={4}
+            position={[0, -0.2, 0]}
             castShadow
           >
-            <meshStandardMaterial color="#1e293b" roughness={0.45} />
+            <meshStandardMaterial color="#0f172a" roughness={0.66} />
           </RoundedBox>
-          <mesh position={[0, -0.84, 0.04]}>
-            <boxGeometry args={[0.47, 0.08, 0.57]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.4} />
-          </mesh>
+          <group ref={rightKneeRef} position={[0, -0.42, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.18, 12, 12]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.66} />
+            </mesh>
+            <RoundedBox
+              args={[0.38, 0.32, 0.42]}
+              radius={0.1}
+              smoothness={4}
+              position={[0, -0.16, 0]}
+              castShadow
+            >
+              <meshStandardMaterial color="#0f172a" roughness={0.66} />
+            </RoundedBox>
+            <RoundedBox
+              args={[0.42, 0.18, 0.54]}
+              radius={0.07}
+              smoothness={4}
+              position={[0, -0.34, 0.05]}
+              castShadow
+            >
+              <meshStandardMaterial color="#1e293b" roughness={0.42} />
+            </RoundedBox>
+            <RoundedBox
+              args={[0.43, 0.08, 0.55]}
+              radius={0.03}
+              smoothness={3}
+              position={[0, -0.42, 0.05]}
+            >
+              <meshStandardMaterial color="#f8fafc" roughness={0.35} />
+            </RoundedBox>
+            <mesh position={[0, -0.35, -0.22]}>
+              <boxGeometry args={[0.32, 0.06, 0.04]} />
+              <meshStandardMaterial
+                color={CITY_THEME.accents.rosePink}
+                emissive={CITY_THEME.accents.rosePink}
+                emissiveIntensity={1.1}
+              />
+            </mesh>
+          </group>
         </group>
       </group>
     </group>
